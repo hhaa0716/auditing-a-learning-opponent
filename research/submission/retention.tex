@@ -1,0 +1,44 @@
+\section{\dual{What can an update contract certify?}{怎样利用更新承诺？}}\label{sec:ret}
+\dual{A neural parameter distance need not control the gain. We instead study an auditable mixing rule. Within block $h$ the server fixes a policy pair for $m$ fresh games. After training it commits to a replacement fraction $0\le a_h<1$ and a new pair $(u_h,v'_h)$. It uses}
+{神经网络参数距离未必能控制增益。我们考察一种可核查的混合规则。第 $h$ 块内，服务方固定策略对，进行 $m$ 局新对局。训练后确定替换比例 $0\le a_h<1$ 和新策略对 $(u_h,v'_h)$，部署为}
+\[
+ (x_{h+1},y_{h+1})=(1-a_h)(x_h,y_h)+a_h(u_h,v'_h).
+\]
+\dual{Each seat privately draws a whole policy at the start of a game. The update fraction can depend on the block just played. Report $a_h$ after updating. Whole-policy mixtures have long been used in robust opponent modeling \cite{joh}. Here the old policies are hidden and the service may update repeatedly. This mechanism supplies the generic log $2a_h$ since gains lie in $[-1,1]$. It also supplies a directional inequality.}
+{每席在开局私下抽取整局策略。替换比例可以依赖刚结束的对局块，于更新后披露。整局混合早已用于稳健对手建模 \cite{joh}。这里的旧策略隐藏，服务方可多次更新。由于增益在 $[-1,1]$ 内，该机制给出通用日志 $2a_h$，还提供一个有方向的不等式。}
+
+\paragraph{\dual{A public floor.}{公开的增益下界。}}
+\dual{Use $H=\gap(p,q)=\max_x xAq-\min_y pAy$. Every new pair gives the challenger gain at least $b=-H$, computable by best responses against the \emph{challenger} under the public rules. With no computation one can use $b=-1$. If every new pair commits to a known fraction $\eta$ of a public reference $(x^R,y^R)$, use $b=\eta(pAy^R-x^RAq)-(1-\eta)H$. This needs no equilibrium assumption on the reference. For $h\le t$ put $\rho_{h,t}=\prod_{i=h}^t(1-a_i)$. Expanding the recursion on each realized path gives}
+{取 $H=\gap(p,q)=\max_x xAq-\min_y pAy$。每个新策略对带来的挑战增益至少为 $b=-H$。只需依照公开规则对\emph{挑战者}求最佳响应即可计算，也可免去计算而取 $b=-1$。若每个替代策略对都承诺包含比例 $\eta$ 的公开参考 $(x^R,y^R)$，则可用 $b=\eta(pAy^R-x^RAq)-(1-\eta)H$。无须假设参考策略是均衡。对 $h\le t$ 令 $\rho_{h,t}=\prod_{i=h}^t(1-a_i)$。逐路径展开递推得}
+\begin{equation}\label{eq:floor}
+          g_{*,t}-b\ \ge\ \rho_{h,t}(g_h-b),
+\end{equation}
+\dual{where $g_h$ now indexes the block and $g_{*,t}$ is gain immediately after update $t$. This inequality remains informative when the worst-case absolute drift exceeds the entire signal.}
+{这里 $g_h$ 改为按块编号，$g_{*,t}$ 为第 $t$ 次更新后的增益。当最坏绝对漂移超过全部信号时，这一不等式仍可能有用。}
+
+\paragraph{\dual{Proposition 3 (transport after a data-dependent update).}{命题 3（依数据更新后的下界转移）。}}
+\dual{Let $B_h$ be the block mean of signed outcomes and $\lambda_h\ge0$ be chosen before observing block $h$. With probability at least $1-\alpha$, simultaneously for all $t$ with positive denominator,}
+{令 $B_h$ 为块内带符号结果的均值，$\lambda_h\ge0$ 在看到第 $h$ 块数据前确定。以至少 $1-\alpha$ 的概率，下式对分母为正的所有 $t$ 同时成立}
+\begin{equation}\label{eq:time}
+ g_{*,t}\ge b+
+ \frac{\sum_{h\le t}\lambda_h(B_h-b)-\sum_{h\le t}\lambda_h^2/(2m)-\log(1/\alpha)}
+      {\sum_{h\le t}\lambda_h/\rho_{h,t}} .
+\end{equation}
+\dual{\textit{Proof.} Conditional Hoeffding makes $\exp\{\sum_{h\le t}[\lambda_h(B_h-g_h)-\lambda_h^2/(2m)]\}$ a nonnegative supermartingale starting at one. Apply Ville's inequality \cite{howard}, then substitute \eqref{eq:floor} for each $g_h$ and rearrange. The random retention fractions enter only after concentration.\finish}
+{\textit{证明。} 条件 Hoeffding 界使 $\exp\{\sum_{h\le t}[\lambda_h(B_h-g_h)-\lambda_h^2/(2m)]\}$ 成为初值为一的非负上鞅。应用 Ville 不等式 \cite{howard}，再将式 \eqref{eq:floor} 代入每个 $g_h$ 并整理。随机保留率只在建立集中事件后进入计算。\finish}
+
+\paragraph{\dual{Implementation at one deadline.}{在单个截止时刻实现。}}
+\dual{For a fixed nonnegative weight vector $w$ summing to one let $c=\sqrt{2\log(1/\alpha)/m}$, $\rho_h=\rho_{h,t}$. Taking $\lambda_h=mcw_h/\|w\|_2$ yields the following lower bound and equivalent test}
+{固定非负权重向量 $w$，使其和为一。记 $c=\sqrt{2\log(1/\alpha)/m}$，$\rho_h=\rho_{h,t}$。取 $\lambda_h=mcw_h/\|w\|_2$ 得下界及等价检验}
+\begin{equation}\label{eq:L}
+ \begin{aligned}
+ L_b&=b+\frac{w^\top B-b-c\|w\|_2}{\sum_h w_h/\rho_h},\\
+ L_b>\tau&\ \Longleftrightarrow\ w^\top B>\tau+c\|w\|_2+w^\top d,
+ \quad d_h=(\tau-b)(1/\rho_h-1).
+ \end{aligned}
+\end{equation}
+\dual{With a schedule known in advance, minimize the deterministic penalty by taking $w_h\propto(z-d_h)_+$, where $\sum_h(z-d_h)_+^2=c^2$ \cite{anava}. Indeed $z-w^\top d\le\sum_h w_h(z-d_h)_+\le c\|w\|_2$, with equality at these weights. This minimizes the threshold penalty, with no guarantee of maximizing power. The same optimizer gives a generic comparator using $d_h=2(1-\rho_h)$ from absolute drift.}
+{若日程预先给定，可取 $w_h\propto(z-d_h)_+$ 最小化确定性罚项，其中 $\sum_h(z-d_h)_+^2=c^2$ \cite{anava}。事实上 $z-w^\top d\le\sum_h w_h(z-d_h)_+\le c\|w\|_2$，且该权重取等号。最小化检验门槛的罚项并不保证检验功效最大。对绝对漂移导出的通用对照 $d_h=2(1-\rho_h)$ 也可用同一优化。}
+
+\dual{With responsive fractions, choose a finite family of weights beforehand, split the error budget, then maximize the resulting bounds. Reoptimizing weights on the observed update fractions without a simultaneous guarantee could invalidate a test. Proposition~3 controls coverage through time for each chosen betting rule. Theorems~1--2 concern the cost of competing with the best suffix at a single time. There is no promise that the transport formula attains this benchmark.}
+{若比例随数据变化，则预设有限组权重，分配错误预算，再取所得下界的最大值。没有同时保证时，用已观察到的更新比例回头优化权重可能导致检验失效。命题 3 对每个预选规则保证跨时刻覆盖。定理 1 和 2 讨论的是单个时刻与最优后缀竞争的代价。转移公式本身不保证达到这一基准。}

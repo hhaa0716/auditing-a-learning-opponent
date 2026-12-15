@@ -1,0 +1,31 @@
+\section{\dual{What the last update can hide}{末次更新能隐藏多少信息？}}\label{sec:id}
+\dual{Suppose the exact gain $g_N$ just before the last update were available. Require the mixture contract of Section~\ref{sec:ret} only at this update. Fix a public challenge and a reference with gain $g_R$. The report gives $0\le a<1$, the reference share $\eta$ in the replacement, and only the generic bound $v_N=2a$. The residual pair may be \emph{any} legal pair. Put $H^+=\max_y pAy-\min_x xAq$, $b_-=\eta g_R-(1-\eta)H$, $b_+=\eta g_R+(1-\eta)H^+$. The possible final gains form exactly}
+{假设已知最后一次更新前的精确增益 $g_N$。仅对末次更新使用第~\ref{sec:ret} 节的混合承诺。固定公开挑战和增益为 $g_R$ 的参考策略对。报告只给出替换率 $0\le a<1$、新增部分中的参考占比 $\eta$ 及通用界 $v_N=2a$。其余部分可以采用\emph{任意}合法策略对。令 $H^+=\max_y pAy-\min_x xAq$，$b_-=\eta g_R-(1-\eta)H$，$b_+=\eta g_R+(1-\eta)H^+$。最终增益的所有可能值恰好构成区间}
+\begin{equation}\label{eq:interval}
+ [f_-,f_+],\qquad f_\pm=(1-a)g_N+ab_\pm,\qquad
+ d_*=\tfrac12(f_+-f_-)=\tfrac12 a(1-\eta)(H+H^+).
+\end{equation}
+\dual{Each endpoint is attained by choosing both responses to the challenge independently. Mixing the two pairs fills the interval. For every history-based lower bound $L$ valid uniformly over this contract and any admissible law $P$,}
+{分别为挑战的两席选取极端响应即可取到端点，混合两对策略可取遍区间。若基于历史的下界 $L$ 对整个承诺类都有效，则对任一允许的概率律 $P$ 有}
+\begin{equation}\label{eq:collapse}
+ \Pr_P(L>f_-)\le\delta,\qquad
+ \Pr_P(L>\tau)\le\Pr_P(f_->\tau)+\delta .
+\end{equation}
+\dual{Indeed, replace only the last residual by the minimizing pair. This preserves the law of the entire record, including $a$ and the auditor's coins, while making $g_*=f_-$. Apply coverage under this alternative. The argument allows $a$ to respond to the last batch. It gives a joint guarantee, with no conditioning on the reported rate. For a practical cutoff, the entire interval clears $\tau$ exactly when $g_N>(\tau-ab_-)/(1-a)$. A more informative log can rule out the minimizing pair.}
+{只将最后的残余策略换成达到下端点的策略对，整份记录的分布保持不变，包括 $a$ 和核验方的随机数，而 $g_*=f_-$。对该替代过程应用覆盖保证即可。即使 $a$ 依赖末批对局，结论依然成立。这里控制联合概率，未对报告的速率条件化。整个区间过阈恰好要求 $g_N>(\tau-ab_-)/(1-a)$。披露更多信息可能排除下端点。}
+
+\paragraph{\dual{Theorem 4 (statistical cost beyond the identification interval).}{定理 4（识别区间之外的统计代价）。}}
+\dual{Now withhold $g_N$. The auditor knows $S$ and observes only play and reports. Fix any $0\le a<1$ and $0\le\eta\le1$. Before the last update allow the full model of Theorem~1 with at most $S$ possible logs through $v_{N-1}$. Let $\risk^-$ denote \eqref{eq:oracle} with the final term $v_N$ set to zero, targeting $g_N$. For each of the following guarantees at probability $1-\delta$, the optimal worst-case $C$ is of order \eqref{eq:rate}, uniformly in $a,\eta$.}
+{现在撤去精确旧分 $g_N$。核验方已知 $S$，只能使用观测到的对局与报告。固定任意 $0\le a<1$ 和 $0\le\eta\le1$。末次更新前允许定理 1 的完整模型，截至 $v_{N-1}$ 的日志至多有 $S$ 种。以 $g_N$ 为目标，令 $\risk^-$ 表示将式 \eqref{eq:oracle} 最后一项 $v_N$ 置零所得的基准。以下两种保证各自要求至少 $1-\delta$ 的成功概率，其最优最坏情形常数 $C$ 的阶均为式 \eqref{eq:rate}，隐含常数与 $a,\eta$ 无关。}
+\begin{equation}\label{eq:joint}
+ |\widehat g-g_*|\le d_*+(1-a)C\risk^-,
+ \qquad 0\le g_*-L\le 2d_*+(1-a)C\risk^- .
+\end{equation}
+\dual{If given $g_N$, the optimal radii for $\delta<1/2$ are exactly $d_*$ and $2d_*$, attained by the midpoint and $f_-$ respectively. The two endpoint laws give identical observations. Their success events must intersect under a coupling with common observations and coins. Any point covering both needs half the width, and a lower bound covering both needs the full width.}
+{若给出 $g_N$ 且 $\delta<1/2$，最优半径恰为 $d_*$ 和 $2d_*$，分别由中点和 $f_-$ 达到。两端点给出相同观测。在共用观测与随机数的耦合下，两个成功事件必须相交。同时覆盖两端的点估计至少需要半宽，覆盖两端的下界至少需要全宽。}
+
+\dual{\textit{Proof of the rate.} Run Theorem~1 for $g_N$ by appending a fictitious zero update to the first $N-1$ reports. Multiply its estimate and lower bound by $1-a$, then add $a(b_-+b_+)/2$ and $ab_-$ respectively. Equation~\eqref{eq:interval} gives \eqref{eq:joint}. This upper bound even allows a responsive $a$ revealed afterwards.}
+{\textit{统计界证明。} 在前 $N-1$ 项报告后虚设一次零变化，使用定理 1 估计 $g_N$。将点估计和下界乘以 $1-a$，再分别加 $a(b_-+b_+)/2$ 与 $ab_-$。由式 \eqref{eq:interval} 得式 \eqref{eq:joint}。该上界甚至允许事后披露响应式的 $a$。}
+
+\dual{For necessity take the testing construction and the static alternatives of Section~\ref{sec:rate} with pre-update threshold zero. They already have zero last movement. Append the actual mixture in place of that identity update, using the lower endpoint under minus and the upper under plus. The same report is sent in both cases. Gains $-e$ and $e$ ($e>0$) become $ab_--(1-a)e$ and $ab_++(1-a)e$. Test whether $\widehat g>ab_-+d_*$ or $L>ab_-$. Whenever $C\risk^-<e$, success forces the correct decision. All prefix likelihoods and remaining-probe bounds are unchanged. Use $e=a_j/4$ at stage $j$ and $e=\min\{1,\sqrt{\ell/N}\}/128$ in the static pair. The two testing contradictions of Theorem~1 apply.\finish}
+{下界取第~\ref{sec:rate} 节中更新前阈值为零的检验构造及静态备择。原构造的末次变化均为零。将这一步换成实际混合，负号下取下端点，正号下取上端点，两者报告相同。当更新前增益分别为 $-e$ 和 $e$（$e>0$）时，最终增益分别为 $ab_--(1-a)e$ 和 $ab_++(1-a)e$。检验 $\widehat g>ab_-+d_*$ 或 $L>ab_-$。只要 $C\risk^-<e$，成功就意味着判断正确。所有前缀似然与剩余对局的界保持不变。第 $j$ 段取 $e=a_j/4$，静态对取 $e=\min\{1,\sqrt{\ell/N}\}/128$，定理 1 的两个检验下界均适用。\finish}

@@ -1,0 +1,67 @@
+{
+  "three_card_rules": 384,
+  "tree_histories": 518400,
+  "terminal_sequences": 29856,
+  "results": {
+    "branches": 100,
+    "blocks": 960,
+    "cross": 720,
+    "valid_limits": 500,
+    "observed_overshoots": {
+      "flat": 0,
+      "generic": 0,
+      "last": 0,
+      "retain": 0,
+      "frozen": 0,
+      "naive": 2
+    },
+    "threshold_false_positives": {
+      "flat": 0,
+      "generic": 0,
+      "last": 0,
+      "retain": 0,
+      "frozen": 0,
+      "naive": 0
+    },
+    "independent_full_tree_rechecked": true,
+    "rerun_byte_identical": true,
+    "sha256": {
+      "config.json": "c290666f0c753c0948a46309ad34ff681f8b6566c60d93818484561bd877158e",
+      "live.csv": "3048702c90f35fe533f0a5fe8cea006be7e40b1114190e6b76fe4c354ce915a2",
+      "blocks.csv": "59fa26785433959271222e31c3efb36c5f948242ce59d05d75ac5748dd939aeb",
+      "cross.csv": "1059c08105e3bcabc381264c698d332ed3ac32f4e8200d1d2d8b19fd703db45c"
+    }
+  },
+  "mixed": {
+    "branches": 100,
+    "blocks": 960,
+    "cross": 720,
+    "valid_limits": 600,
+    "observed_overshoots": {
+      "flat": 0,
+      "generic": 0,
+      "last": 0,
+      "retain": 0,
+      "frozen": 0,
+      "reference": 0,
+      "naive": 23
+    },
+    "threshold_false_positives": {
+      "flat": 0,
+      "generic": 0,
+      "last": 0,
+      "retain": 0,
+      "frozen": 0,
+      "reference": 0,
+      "naive": 3
+    },
+    "independent_full_tree_rechecked": true,
+    "rerun_byte_identical": true,
+    "sha256": {
+      "config.json": "54c7dbc0eb2b3f8ff67e84247a5045c43c68fe3093848a234acff99ad8999176",
+      "live.csv": "2b6423e0da613da6f8400ae4a5421a405c3fb653b2869fb74cd1480394f6903d",
+      "blocks.csv": "93c8b94a791655ef7910cb8375bf92c8aa2add6486404f9143aa0f75949f9e10",
+      "cross.csv": "74a6155a8effeeceb2cd0be2349591054ae5d79ed342009885fd985ef7a504fd"
+    }
+  }
+}

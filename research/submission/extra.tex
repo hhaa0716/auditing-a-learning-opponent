@@ -1,0 +1,89 @@
+\section{\dual{Diagnosing a miss and paying for a retest}{漏检诊断与付费复测}}\label{sec:extra}
+\subsection{\dual{What is held fixed in an identification argument?}{识别论证中保持不变的量}}
+\dual{Fix the rules, public challenge, reference, play through the final block and all reports. An admissible completion specifies the residual after this block. Equation~\eqref{eq:interval} requires every such choice to be allowed. For example, take one row, $A=(0,1)$, the challenge column at zero, old gain zero and $\eta=0$. A generic report $2a$ permits the full interval $[0,a]$. An \emph{exact} global change of $a$ pins the new gain to $a$. These two disclosures lead to different conclusions even with the same games.}
+{固定规则、公开挑战、参考策略、截至末块的对局与所有报告。允许的补全方式指定这一块结束后的残余策略。式 \eqref{eq:interval} 要求所有合法选择都可行。例如在单行博弈 $A=(0,1)$ 中，令挑战列选零，旧增益为零，$\eta=0$。报告通用界 $2a$ 时整个 $[0,a]$ 都可行。若报告的\emph{精确}全局变化为 $a$，则最终增益只能是 $a$。同样的对局在两种披露下给出不同结论。}
+
+\paragraph{\dual{Transfer for an arbitrary tolerance.}{任意误差容限下的转移。}}
+\dual{Fix $a,\eta$ as in Theorem~4 and let $r\ge0$ be any tolerance determined before the final mixture. Write $e_{\rm old}(r)$ for the infimum over auditors of their worst-case probability of error exceeding $r$ on $g_N$. For a lower certificate, exceeding the target also counts as failure. Define $e_{\rm new}$ analogously on the same class of histories with all residual completions allowed. Then}
+{按定理 4 固定 $a,\eta$，令 $r\ge0$ 为末次混合前确定的任意误差容限。记 $e_{\rm old}(r)$ 为所有核验程序在 $g_N$ 上误差超过 $r$ 的最坏概率的下确界。对下界证书，高估也计为失败。在相同历史类上允许全部残余补全，类似定义 $e_{\rm new}$。则}
+\[
+ \tfrac12 e_{\rm old}(r)
+ \le e_{\rm new}\big(c+(1-a)r\big)\le e_{\rm old}(r),
+ \qquad c=\begin{cases}d_*&\dual{\text{point estimate}}{\text{点估计}},\\2d_*&\dual{\text{lower certificate}}{\text{下界证书}}.\end{cases}
+\]
+\dual{The upper bound is the affine construction of Theorem~4. Conversely, couple both residual extremes using the same transcript and private coins. On simultaneous success subtract $a(b_-+b_+)/2$ from the estimate or $ab_-$ from the lower certificate, then divide by $1-a$. The result succeeds for the old gain with tolerance $r$. A union bound gives the factor two. If success is required simultaneously for all completions of a record, the two risks are equal.}
+{上界即定理 4 的仿射构造。反过来，使用相同记录和私有随机数耦合两端点。两端同时成功时，点估计减去 $a(b_-+b_+)/2$，或下界减去 $ab_-$，再除以 $1-a$，所得结果对旧增益的误差不超过 $r$。并合界给出因子二。若要求一次输出同时对该记录的所有补全成功，则两个风险相等。}
+
+\paragraph{\dual{An alarm at a specified threshold.}{指定阈值的报警。}}
+\dual{Let $\gamma=a(1-\eta)$ and $|\tau+\gamma/2|\le1/2$. With $K\ge2$ as in Theorem~2, any test honest for this mixture class can miss with probability greater than $.30$ on a prescheduled history with}
+{设 $\gamma=a(1-\eta)$，$|\tau+\gamma/2|\le1/2$，$K\ge2$ 如定理 2。对该混合类控制误报的每个检验，都有一个采用预排日志的过程使漏报概率大于 $.30$，且}
+\[
+ g_*-\tau\ge 2d_*+\frac{1-a}{256}\sqrt{\frac{\log K}{\ell}}\,\risk^- .
+\]
+\dual{Set the old threshold in Section~\ref{sec:rate} to $t=\tau+\gamma/2$ and take its reset pair as reference. Then $g_R=t$, $H=1/2-t$ and $(1-a)t+ab_-=\tau$. Use the lower completion under $Q$ and upper under $P_j$. The null lies below $\tau$ and the alternative has the displayed margin. Both send the same last report, so the testing proof applies without changing any probability.}
+{在第~\ref{sec:rate} 节取旧阈值 $t=\tau+\gamma/2$，参考策略取复位策略对。此时 $g_R=t$、$H=1/2-t$，故 $(1-a)t+ab_-=\tau$。在 $Q$ 下取下端点，在 $P_j$ 下取上端点。原假设低于阈值，备择具有上式给出的裕量。二者末次报告相同，检验论证中的概率均保持不变。}
+
+\paragraph{\dual{Uncertainty in the last replacement fraction.}{末次替换比例的误差。}}
+\dual{If $a$ is only known to lie in $I=[\widehat a-\epsilon,\widehat a+\epsilon]\cap[0,1]$, with $\eta$ trusted, minimize $(1-a)g_N+ab_-$ over the two endpoints of $I$. Affinity makes this exact under the relaxed contract, allowing full replacement. For an actual confidence bound on $g_N$, the same minimization is valid by monotonicity. A data-estimated $I$ needs its own coverage budget.}
+{若只知 $a$ 位于 $I=[\widehat a-\epsilon,\widehat a+\epsilon]\cap[0,1]$ 且 $\eta$ 可信，对 $I$ 的两端取 $(1-a)g_N+ab_-$ 的较小值即可。放宽承诺允许全替换时，由仿射性可知该值精确。将旧增益换成置信下界，由单调性知这一规则仍有效。从数据估计 $I$ 则须另计覆盖失败概率。}
+
+\begin{table}[ht]
+\centering
+\caption{\dual{Offline sensitivity on the original cohorts. Live uses the original contract. The last three columns count exact old-score floors above $.03$ as the allowed error in the replacement fraction grows.}{原实验离线敏感性。在线列使用原承诺。末三列为放宽末次替换比例误差后，精确旧得分下界高于 $.03$ 的数量。}}\label{tab:sens}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\dual{Cohort}{实验组}&$\widehat a$&\dual{True / all}{过阈 / 总数}&\dual{Live}{在线}&$\epsilon=0$&$.01$&$.05$\\
+\midrule
+\dual{Dice, follow-up}{骰子追加组}&.005&23/61&18&23&22&17\\
+ &.20&35/35&4&22&18&3\\
+\dual{Mixed Goofspiel}{混合竞价}&.005&43/50&41&43&43&42\\
+ &.25&37/50&11&16&15&11\\
+\bottomrule
+\end{tabular}
+\end{table}
+\dual{We reconstructed all 344 branches of both games, including the initial cohorts. Legal full-history responses attained each minimizing gain to numerical precision. Every computed live bound used for the decomposition was below $f_-$. The nearest threshold comparison in these diagnostics was more than $.0003$ from a tie. No claim is made that an optimizer with a prescribed architecture can attain the minimizing response.}
+{我们重建了两种博弈含初始组的全部 344 条分支。合法的完整历史响应在数值精度内达到各最小增益。分解使用的在线下界均低于 $f_-$。这些诊断中与阈值的最小距离大于 $.0003$。我们不假设给定网络架构的优化器能实现最坏响应。}
+
+\subsection{\dual{What if we can play the final pair?}{如果可以对阵最终部署}}\label{sec:fresh}
+\dual{This experiment changes the observation protocol. On 64 fresh Dice seeds (9300--9363) and 32 fresh mixed Goofspiel seeds (22600--22631), we freeze each induced endpoint. In addition to the last 8,192 old games, a worker can now draw games from a specified component or the whole release. A component must behave exactly as in the deployed mixture. No policy weights enter the test. We sample a fair seat each time. Dice uses simulated play and Goofspiel samples the exact terminal distribution of the realization plans.}
+{此处改变观测协议。用 64 个新骰子种子（9300 至 9363）和 32 个新混合竞价种子（22600 至 22631），分别冻结每个挑战诱导的终点。除已有的最后 8,192 局旧对局外，核验服务现在可以对指定成分或整个部署抽取新对局。被测成分须与上线混合中的行为一致。检验不读取策略权重。每局公平随机选席，骰子直接模拟，竞价按实现计划对应的精确终局分布抽样。}
+
+\paragraph{\dual{A common testing budget.}{统一的检验预算。}}
+\dual{Use one error allocation $\alpha=.05/(352\cdot9)$ for each branch and procedure, including unused slots. Coverage concerns this family only. Each procedure is charged only for games played up to its first alarm or cap. The fixed test takes 512 fresh games against the full release, breaks draws with independent fair coins and uses a one-sided binomial upper tail at $t_0=(1+.03)/2=.515$. The sequential rules inspect the same growing stream at 0 and powers of two from 32 to 32,768. With own payoff $X_i\in\{0,1/2,1\}$ and $F=\{0\}\cup\{2^{-j}:0\le j\le10\}$, define}
+{共 352 条分支，每条预留 9 个程序名额，含未用名额。每项分配 $\alpha=.05/(352\cdot9)$，只保护这一族。各程序的成本计至首报或达到预算上限。定长检验对整版追加 512 局，用独立公平硬币处理和局，按 $t_0=(1+.03)/2=.515$ 计算单侧二项上尾。序贯规则沿同一条累积样本流，在零局和 32 至 32,768 的二次幂处查看。取本方收益 $X_i\in\{0,1/2,1\}$，$F=\{0\}\cup\{2^{-j}:0\le j\le10\}$，定义}
+\[
+ E_n(u)=|F|^{-1}\sum_{\xi\in F}\prod_{i=1}^n(1-\xi+\xi X_i/u).
+\]
+\dual{Take right limits at zero. For conditional means at most $u$, this is a nonnegative supermartingale starting at one. Denote the corresponding statistic on the last old block by $E_o$. For a new component with known reference share $h$ stripped out and reference payoff $r=(1+g_R)/2$, use}
+{在零点取右极限。若条件均值至多为 $u$，该过程是从一出发的非负超鞅。记末批旧数据的对应统计量为 $E_o$。若从新增部分中剥离已知占比 $h$、平均收益 $r=(1+g_R)/2$ 的参考成分，对余下部分采样，使用}
+\[
+ \inf_{\substack{0\le u,v\le1\\(1-a)u+ahr+a(1-h)v\le t_0}} E_o(u)E_n(v).
+\]
+\dual{Set $h=0$ to test the entire new component. Alarm on first exceeding $1/\alpha$. On the null the actual means $(u_0,v_0)$ are feasible. Given the past through the update, Ville's inequality bounds the conditional probability of a false alarm by $\alpha E_o(u_0)$. Integrating from before the last old block gives at most $\alpha$, even when the update depends on that block. The infimum itself need not be a supermartingale. For the stored cases the feasible frontier has $u$ affine in $v$ and interior over $[0,1]$. The log objective is convex by log-sum-exp of sums of convex log factors. Supporting lines and feasible evaluations bracket its minimum. The implementation checks bracket widths below $10^{-6}$ and requires a log margin of $10^{-7}$ over the rejection threshold. These are floating-point checks.}
+{取 $h=0$ 即测全部新增部分。统计量首次超过 $1/\alpha$ 时报警。原假设成立时，真实均值 $(u_0,v_0)$ 可行。给定直至更新的历史，由 Ville 不等式可将误报的条件概率控制在 $\alpha E_o(u_0)$ 以内。再从末块开始前积分，误报概率至多为 $\alpha$，允许更新依赖该块。下确界本身未必是超鞅。存档样本中有效边界上 $u$ 是 $v$ 的仿射函数，$v$ 遍历 $[0,1]$ 时 $u$ 处于内部。各对数因子凸，各项求和后再经 log-sum-exp 运算仍凸。支持直线与可行点求值夹住最小值。程序核查对数上下界差小于 $10^{-6}$，且要求对数统计量超过拒绝门槛至少 $10^{-7}$。以上为浮点核查。}
+
+\dual{The sequential whole-release comparator uses $E_n(t_0)[1+E_o(u_{\max})]/2$ with $u_{\max}=\min\{1,(t_0-a(1+b_-)/2)/(1-a)\}$, positive here. Under the null $u_{\max}\ge u_0$, so monotonicity gives the same proof. All nine rules, including alternative floors and switches after 512 games, are in the supplement.}
+{序贯整版对照使用 $E_n(t_0)[1+E_o(u_{\max})]/2$，其中 $u_{\max}=\min\{1,(t_0-a(1+b_-)/2)/(1-a)\}$ 在此为正。原假设下 $u_{\max}\ge u_0$，由单调性可用相同证明。全部九种规则含其他下界与 512 局后的切换方案，见补充材料。}
+
+\begin{table}[ht]
+\centering
+\caption{\dual{True detections with at most 512 extra games. Fixed and History test the whole deployment. New tests only the latest replacement. The 114 nonviolations produced no alarms for these procedures.}{至多追加 512 局的真实检出数。定长与历史辅助均测整版，新增列只测最新替换部分。三项程序在 114 个未过阈分支中均未误报。}}\label{tab:retest}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\dual{Fresh cohort}{新种子组}&\dual{True / all}{过阈 / 总数}&\dual{Fixed}{定长}&\dual{History}{历史辅助}&\dual{New}{新增}\\
+\midrule
+\dual{Dice, fast}{骰子快组}&83/83&53&38&83\\
+\dual{Dice, slow}{骰子慢组}&30/109&1&15&16\\
+\dual{Mixed Goofspiel}{混合竞价}&125/160&1&30&89\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\dual{The fast Dice branches were selected by the old block and include no negatives. They cannot measure a conditional false-alarm rate. Sampling the latest replacement took 44 extra games on average there. For a single specified test at level $.01$, the fixed baseline alone detects 79 of 83. That comparison has no family guarantee.}
+{骰子快组由旧数据筛选，不含阴性样本，无法估计组内条件误报率。该组只测最新替换部分平均追加 44 局。若单独指定一项检验并使用 $.01$ 的水平，定长基线也能检出 83 例中的 79 例。后一对照不享有族保证。}
+
+\paragraph{\dual{A stronger component baseline.}{更强的成分对照。}}
+\dual{In mixed Goofspiel every snapshot contains the same 80\% reference. We can sample either the latest residual ($h=.8$) or the residual of the \emph{entire} deployment in its actual weights. The latter uses $E_n(\min\{1,(t_0-.8r)/.2\})$, with positive argument on these data. At budgets 128, 512 and 2,048 the two tests detected respectively 102 versus 48, 109 versus 108 and 109 versus 115 out of 125. Differences in detection rate in percentage points were $43.2$ $[34.1,52.4]$, $0.8$ $[-1.7,3.6]$ and $-4.8$ $[-9.2,-0.9]$. Brackets are descriptive 95\% percentile intervals from 20,000 paired resamples of all 32 seeds, keeping proposals together. The advantage depends on budget and access.}
+{混合竞价中每个快照都含同一个 80\% 参考策略。可以只测最新残余部分（$h=.8$），也可以按实际权重抽取\emph{整个}部署的残余部分。后者使用 $E_n(\min\{1,(t_0-.8r)/.2\})$，本组数据中自变量为正。对 125 个真实机会，预算为 128、512 和 2,048 局时，两者分别检出 102 对 48、109 对 108、109 对 115。检出率差依次为 $43.2$ $[34.1,52.4]$、$0.8$ $[-1.7,3.6]$ 和 $-4.8$ $[-9.2,-0.9]$ 个百分点。方括号为对全部 32 个种子配对重采样 20,000 次的描述性 95\% 百分位区间，同一种子的提议共同抽取。优势随预算和访问权限而变化。}

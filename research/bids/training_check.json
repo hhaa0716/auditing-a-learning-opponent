@@ -1,0 +1,6 @@
+{
+  "actual_mixed_hands": 1536,
+  "decisions": 7680,
+  "max_abs_gradient_difference": 1.4901161193847656e-08,
+  "max_abs_parameter_difference_after_Adam": 4.0978193283081055e-08
+}

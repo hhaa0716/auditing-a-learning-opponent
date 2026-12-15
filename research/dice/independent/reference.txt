@@ -1,0 +1,24 @@
+results 8 seeds checked
+results 16 seeds checked
+results 24 seeds checked
+results rows 48 max error 1.98e-15, mixture gap 6.66e-16
+policy       total eligible drift average H1 exact lastH frozen
+public          24     0     0     0     0     0     0     0
+tuned           24     2     0     0     0     1     0     2
+all             48     2     0     0     0     1     0     2
+Pooled diagnostic: undercoverage 0 false discoveries 0
+followup 8 seeds checked
+followup 16 seeds checked
+followup 24 seeds checked
+followup 32 seeds checked
+followup rows 96 max error 2.58e-15, mixture gap 1.11e-15
+policy       total eligible drift average H1 exact lastH frozen
+tuned           32     5     1     2     3     3     1     4
+counts          32    25     4     4     5     7     7    25
+em              32    28    10    11    12    12    11    27
+all             96    58    15    17    20    22    19    56
+Pooled diagnostic: undercoverage 5 false discoveries 0
+EM minus counts, common control: 0.03392 [-0.02763, 0.09533]
+EM minus tuned, common control: 0.14943 [0.10952, 0.18680]
+Public-data refits 64 max error 1.44e-15
+PASS: 56 archives, 144 scored branches, 200 mixture gaps, 64 fitted responses.

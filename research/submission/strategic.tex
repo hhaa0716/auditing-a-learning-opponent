@@ -1,0 +1,272 @@
+\section{\dual{Strategic repair at a single deadline}{单一截止时刻的策略修复}}\label{sec:strategic}
+
+\dual{A fixed challenge tests one policy pair. Here the learner can search over every legal deviation and can also design a replacement. How much history is useful depends on the requested output.}{固定挑战只检验一对策略。这里允许学习者搜索所有合法偏离，还允许设计替代策略。需要交付的结果不同，识别有效历史长度的代价也不同。}
+
+\paragraph{\dual{Game and protocol.}{博弈与观测。}}
+\dual{The rules, chance law and observations of a finite two-player game with perfect recall are known. Rewards are $R\in[0,1]$ and $1-R$. Write $xUy$ for the expected row reward under realization plans $x,y$. For seat $i$, put $D_i=1+\sum_{I}(|\mathcal A(I)|-1)$ over its information sets. Its plan polytope has affine dimension $D_i-1$ by the independent flow equations and a fully mixed plan. Fix a bound $D_1+D_2\le D$. All policy variables below range over the full legal polytopes.}{考虑规则、机会分布和观测方式已知的有限双人完美记忆博弈。双方收益为 $R\in[0,1]$ 和 $1-R$。记实现计划 $x,y$ 下的行方期望收益为 $xUy$。令 $D_i=1+\sum_I(|\mathcal A(I)|-1)$，求和遍历第 $i$ 方的信息集。流量等式独立，且存在完全混合计划，故其计划多面体的仿射维数为 $D_i-1$。给定上界 $D_1+D_2\le D$。下文策略均可取遍完整合法多面体。}
+
+\dual{At each $h=1,\ldots,N$ the service commits to a hidden pair $(x_h,y_h)$ before the learner's fresh private randomization. The learner skips or chooses one seat and plays one episode from the root against the opposite incumbent. It observes only its own legal trajectory and reward. Play uses fresh randomness. Using past play including this episode, the service commits to the next pair and publishes $v_h$ satisfying}{在每个时刻 $h=1,\ldots,N$，服务方先确定隐藏部署 $(x_h,y_h)$，随后学习者才进行新的私有抽签。学习者可跳过，或任选一席从根节点对另一席的当前部署打一局，仅观察本方合法轨迹与收益。对局使用新的随机数。服务方可利用包括本局在内的历史确定下一对部署，并公布满足下式的 $v_h$}
+\[
+ G_h(p,q)=pUy_h-x_hUq,\qquad
+ v_h\ge\|G_{h+1}-G_h\|_\infty,\qquad
+ \|f\|_\infty=\sup_{p,q}|f(p,q)|.
+\]
+\dual{The deadline $N$ is known. The learner receives $v_N$ and outputs its answer for the frozen pair $(x_*,y_*)=(x_{N+1},y_{N+1})$, with no further probe. Write $G_*=G_{N+1}$. Old snapshots cannot be recalled. Computation with known rules is free.}{截止时刻 $N$ 事先已知。学习者收到 $v_N$ 后须针对冻结的 $(x_*,y_*)=(x_{N+1},y_{N+1})$ 输出答案，不能再试探。记 $G_*=G_{N+1}$。不能调用历史快照，利用已知规则计算不计成本。}
+
+\paragraph{\dual{Three outputs.}{三种交付。}}
+\dual{Let $H(x,y)=\max_p pUy-\min_q xUq$. Each seat independently and privately replaces its incumbent at the root with probability $z$, using a fixed new plan $u$ or $v$ with no calls to the incumbent. Define}{记 $H(x,y)=\max_p pUy-\min_q xUq$。两席各自在开局时以概率 $z$ 独立、私下切换到预先确定的新计划 $u$ 或 $v$，新计划不得调用旧部署。定义}
+\[
+ \begin{aligned}
+ \Gamma(z,u,v)&=H((1-z)x_*+zu,(1-z)y_*+zv),\\
+ \lambda_*&=\min\{z\in[0,1]:\min_{u,v}\Gamma(z,u,v)\le s\},\\
+ L_s(p,q)&=\phi(G_*(p,q),H(p,q)),\qquad
+ \phi(g,h)=\frac{(g-s)_+}{\max\{g,s\}+h}.
+ \end{aligned}
+\]
+\dual{Choose one task. An estimate incurs $|\widehat\lambda-\lambda_*|$. A witness $(p,q)$ incurs $\lambda_*-L_s(p,q)$. A list $\mathcal L$ of triples $(z,u,v)$ incurs the smallest $z-\lambda_*$ among entries with $\Gamma\le s$, or $+\infty$ if none qualifies. The learner need not identify the good entry. Require $\mathbb E|\mathcal L|\le M$ on each instance.}{选择一项任务。估值误差为 $|\widehat\lambda-\lambda_*|$，证人 $(p,q)$ 的误差为 $\lambda_*-L_s(p,q)$。修复名单 $\mathcal L$ 包含三元组 $(z,u,v)$，其误差为满足 $\Gamma\le s$ 的条目中最小的 $z-\lambda_*$，没有可行项则为 $+\infty$。学习者无须指出哪项合格。每个实例均要求 $\mathbb E|\mathcal L|\le M$。}
+
+\paragraph{\dual{What an alarm implies for repair.}{检出能说明多少修复成本？}}
+\dual{For any locked challenge with $L\le g_*$, a fraction $z$ of replacement leaves gain at least $(1-z)L-zH(p,q)$. To reach gap $s$ one therefore needs}
+{对任意已有 $L\le g_*$ 的锁定挑战，替换比例 $z$ 后的增益仍至少为 $(1-z)L-zH(p,q)$。要将间隙降至 $s$，必须满足}
+\begin{equation}\label{eq:repair}
+ \lambda_*\ge \phi(L,H(p,q)).
+\end{equation}
+\dual{At $s=.03$ the median of these lower bounds among detections was $5.11\%$ for the 22 Dice follow-up Ret cases and $3.11\%$ for the 11 fast mixed Goofspiel Ref cases. Each bound inherits its original coverage. The medians describe the detected subset only. An economical repair requires further optimization.}
+{取 $s=.03$，骰子追加组保留界检出的 22 例和快速混合竞价组参考界检出的 11 例中，这一必要下界的中位数分别为 $5.11\%$ 和 $3.11\%$。各下界继承原有覆盖保证，中位数只描述已检出子集。寻找经济的修复还需进一步优化。}
+
+\paragraph{\dual{Theorem S.1 (sharp adaptation cost).}{定理 S.1（自适应代价的紧界）。}}
+\dual{Take $0<s\le1/2$, $0<\delta\le1/4$, $n=\lfloor(D-2)/4\rfloor\ge64$ and $\ell=\log(1/\delta)$. For estimates and witnesses set $(A,b)=(\ell,1)$. For lists take an integer $r$ such that}{设 $0<s\le1/2$，$0<\delta\le1/4$，$n=\lfloor(D-2)/4\rfloor\ge64$，$\ell=\log(1/\delta)$。估值和证人取 $(A,b)=(\ell,1)$。名单取整数 $r$ 满足}
+\[
+ \sum_{j<r}\binom nj\le M<\sum_{j\le r}\binom nj,\qquad
+ 1\le r\le n/64,\qquad (A,b)=(\log(n/r)+\ell/r,r).
+\]
+\dual{For the chosen error $\mathcal E$ define the benchmark on the realized path by}{针对所选误差 $\mathcal E$，在实际路径上定义基准}
+\[
+ V_w=\sum_{h=N-w+1}^{N}v_h,\qquad
+ \mathcal B=\min\left\{1,\ \frac1s\min_{1\le w\le N}\left(\sqrt{DA/w}+V_w\right)\right\}.
+\]
+\dual{Let $S$ be a positive integer bounding the number of possible complete report vectors, or $S=\infty$ for unrestricted support. The bound may also hold conditional on a hidden initial variable if conditioning preserves fresh sampling and the commitment protocol. Only $S$ need be known. Let $C_*(S)$ be the infimum of $C$ such that some learner guarantees $\Pr\{\mathcal E\le C\mathcal B\}\ge1-\delta$ on every allowed game and process. The probability includes play and updates. With universal constants,}{给定正整数上限 $S$，完整报告向量至多有 $S$ 种可能取值。$S=\infty$ 表示不加限制。若给定某个隐藏的初始变量后仍保持新鲜采样和先承诺的时序，则允许该上限仅在此条件下成立。学习者只需知道 $S$。令 $C_*(S)$ 为以下常数 $C$ 的下确界，即存在学习者能在所有允许的博弈与过程中保证 $\Pr\{\mathcal E\le C\mathcal B\}\ge1-\delta$。概率计入对局与更新的随机性。在普适常数意义下有}
+\[
+ \boxed{\displaystyle C_*(S)=\Theta\left(\sqrt{1+\frac{\min\{\log S,\log(1+\log_+(Ns^2/D))\}}{bA}}\right)},
+ \qquad \log_+x=\max\{0,\log x\}.
+\]
+\dual{The lower bound already holds for exact reports in $\{0,1/2\}$. At fixed $D,s,\delta$ and unrestricted support, a single deadline can therefore cost a factor of order $\sqrt{\log\log N}$. If the whole report vector is privately fixed before play and conditioning on it preserves the fresh sampling kernels, the optimal factor is $\Theta(1)$ for every $S$. In both cases the reports arrive sequentially.}{下界只需取值为 $\{0,1/2\}$ 的精确报告。固定 $D,s,\delta$ 且不限制支持大小时，即使只在一个截止时刻交付，也可能多付 $\sqrt{\log\log N}$ 量级的误差倍数。若服务方事先私下确定整个报告向量，且以此为条件仍保持每局的新鲜采样核，则对任意 $S$ 最优因子均为 $\Theta(1)$。两种情况下报告均逐次公布。}
+
+\subsection{\dual{What a block of probes can certify}{一个试探区块能保证什么}}
+
+\paragraph{\dual{Lemma S.2 (inversion).}{引理 S.2（反演）。}}
+\dual{One has $\lambda_*=\max_{p,q}L_s(p,q)$. From any affine score $\widehat G$ with $\|\widehat G-G_*\|_\infty\le d$ one can construct a feasible repair with excess at most $2d/s$.}{有 $\lambda_*=\max_{p,q}L_s(p,q)$。任何满足 $\|\widehat G-G_*\|_\infty\le d$ 的仿射得分都能给出超额至多 $2d/s$ 的可行修复。}
+
+\dual{Indeed, by minimax on the two compact convex blocks $(u,v)$ and $(p,q)$,}{事实上，对紧凸变量组 $(u,v)$ 和 $(p,q)$ 应用极小极大定理，得到}
+\[
+ \min_{u,v}\max_{p,q}\{(1-z)G_*(p,q)+z(pUv-uUq)\}
+ =\max_{p,q}\{(1-z)G_*(p,q)-zH(p,q)\}.
+\]
+\dual{The left side is $\min_{u,v}\Gamma(z,u,v)$ and each line on the right is at most $s$ exactly when $z\ge L_s$. Repeat with $\widehat G+d$ and use its minimum admissible $z$ and a minimizing pair on the left. This dominates the true constraints. Since $\phi$ is nondecreasing and $1/s$-Lipschitz in its first argument, the excess claim follows.}{左边是 $\min_{u,v}\Gamma(z,u,v)$，右边每条直线不超过 $s$ 当且仅当 $z\ge L_s$。以 $\widehat G+d$ 代替 $G_*$，取最小可行 $z$ 和左边的极小化策略对，即可满足真实约束。由 $\phi$ 对首变量单调不减且为 $1/s$-Lipschitz，超额界成立。}
+
+\paragraph{\dual{Sampling coordinates.}{采样坐标。}}
+\dual{For seat $i$ retain its possible final sequences of information sets and actions, suppressing forced actions and pruning impossible branches. A prefix can itself be final. Include the empty sequence if needed. Perfect recall gives a unique parent sequence at each decision and the number of coordinates is $m_i\le1+\sum_{I:|\mathcal A(I)|\ge2}|\mathcal A(I)|\le2D_i$. For a probing plan $x$ and reward or loss $Y\in[0,1]$,}{对第 $i$ 席保留其所有可能的终止信息集与行动序列，略去强制行动并剪去不可能到达的分支。前缀本身也可以是终止序列，必要时计入空序列。完美记忆保证每个决策点的父序列唯一，坐标数 $m_i\le1+\sum_{I:|\mathcal A(I)|\ge2}|\mathcal A(I)|\le2D_i$。对于试探计划 $x$ 和收益或损失 $Y\in[0,1]$，有}
+\[
+ \mathbb E[Y\mathbf1_{\{J=j\}}]=x_j w_j,\qquad 0\le w_j\le1,\qquad x\cdot w\le1 .
+\]
+\dual{Here $J$ is the observed final sequence. Factoring out own reach $x_j$ leaves the sum over chance and opponent reaches weighted by $Y$. Choosing one's moves along $j$ with certainty gives $w_j\le1$. All optimizations keep full legal flows.}{这里 $J$ 是观测到的终止序列。提出本方到达因子 $x_j$ 后，剩下机会与对手到达概率乘积按 $Y$ 加权之和。本方沿 $j$ 的动作均取概率一即可得 $w_j\le1$。优化时始终保留完整合法流量。}
+
+\dual{Following balanced exploration \cite{bai,fiegel}, let plan $B_i$ choose an action proportionally to the number of final sequences below it, including itself. Then $\sum_j x_j/B_{ij}=m_i$. In fact the sum below a prefix is its count times its reach ratio. Sum this identity over actions at each child information set using flow conservation, then add the prefix itself when final. This proves the identity by induction from the leaves.}{沿用平衡探索思路 \cite{bai,fiegel}，令计划 $B_i$ 以各行动下终止序列数为权重选择行动，计入可能终止的行动本身。则 $\sum_j x_j/B_{ij}=m_i$。事实上，每个前缀下的比值之和等于其终止序列数乘该前缀的到达比值。在每个子信息集上用流量守恒对行动求和，再计入可能终止的前缀本身，从叶子归纳即证。}
+
+\paragraph{\dual{Lemma S.3 (one witness or estimate).}{引理 S.3（证人或估值）。}}
+\dual{Fix a block of $T$ consecutive slots and risk $\eta\le1/4$. On an event of probability at least $1-\eta$, for any bound $d\ge\max_h\|G_h-G_*\|_\infty$ on this block, the following procedure gives both errors at most $(16\sqrt{m\log(4/\eta)/T}+4d)/s$, where $m=m_1+m_2+1$. The bound $d$ is needed only at output.}{固定连续 $T$ 个时刻及风险 $\eta\le1/4$。以至少 $1-\eta$ 的概率，对一切覆盖该区块的 $d\ge\max_h\|G_h-G_*\|_\infty$，以下算法的两种误差均至多为 $(16\sqrt{m\log(4/\eta)/T}+4d)/s$，其中 $m=m_1+m_2+1$。只在输出时需要 $d$。}
+
+\dual{Optimize on the compact convex set of scaled plans}{在以下缩放计划组成的紧凸集上优化}
+\[
+ \mathcal K=\{X=(\alpha p,\alpha q,1-\alpha):0\le\alpha\le1,\ \alpha H(p,q)\le s(1-\alpha)\},
+ \qquad F_h(X)=\alpha(G_h(p,q)-s).
+\]
+\dual{The gap constraint is an intersection of linear inequalities in the scaled flows. The largest scale at fixed $p,q$ is $s/(s+H)$. Thus for $f(z)=z/(s+z)$ we have $f(\max_X F_*(X))=\lambda_*$ and $f(F_*(X)_+)\le L_s(p,q)$, with arbitrary plans at zero scale.}{间隙约束是缩放流量上的线性不等式族。固定 $p,q$ 时最大倍率为 $s/(s+H)$。因此，令 $f(z)=z/(s+z)$，有 $f(\max_X F_*(X))=\lambda_*$ 及 $f(F_*(X)_+)\le L_s(p,q)$。倍率为零时任选合法计划。}
+
+\dual{At $X$, with probability $\alpha$ play its normalized plan in a uniformly drawn seat. Record the seat and final sequence as $J$, and one minus the probing player's reward as $Y$. Otherwise skip, use the last coordinate and put $Y=(1-s)/2$. With $\mathbb E_h$ conditioning on the past and current deployment before the fresh draw, there is a predictable vector $c_h\in[0,1]^m$ such that}{给定 $X$，以概率 $\alpha$ 均匀抽席并使用该席归一化计划，记席位及终止序列为 $J$，记一减本方收益为 $Y$。否则跳过，使用末坐标且令 $Y=(1-s)/2$。令 $\mathbb E_h$ 表示在本次新抽签前给定历史及当前部署的条件期望，则存在可预测向量 $c_h\in[0,1]^m$ 满足}
+\[
+ \mathbb E_h[Y\mathbf1_{\{J=j\}}]=X_j c_{hj},\quad
+ X\cdot c_h=(1-s-F_h(X))/2,\quad B\cdot c_h\le2,\quad
+ \sum_jX_j/B_j\le m,
+\]
+\dual{where $B=(B_1,B_2,1)$ concatenates the two designs. The game coordinates in $c_h$ include the seat probability $1/2$.}{其中 $B=(B_1,B_2,1)$ 拼接两席的探索计划。向量 $c_h$ 的博弈坐标已计入席位概率 $1/2$。}
+
+\dual{Use square-root regularization and implicit exploration \cite{zimm,neu}. Index within the block, set $l=\log(4/\eta)$, $a=\sqrt{2m/T}$, $\gamma=\sqrt{l/(mT)}$ and run}{采用平方根正则化和隐式探索 \cite{zimm,neu}。在区块内编号，取 $l=\log(4/\eta)$、$a=\sqrt{2m/T}$、$\gamma=\sqrt{l/(mT)}$，运行}
+\[
+ R(X)=-2\sum_j\sqrt{X_j/B_j},\quad
+ X_h\in\arg\min_{\mathcal K}\left(R(X)+a\sum_{i<h}g_i\cdot X\right),\quad
+ g_{hj}=\frac{Y_h\mathbf1_{\{J_h=j\}}}{X_{hj}+\gamma}.
+\]
+\dual{By Cauchy--Schwarz the range of $R$ has length at most $2m$. The balanced pair at scale $s/(1+s)$ is strictly positive and feasible. Moving toward it from a zero coordinate improves $R$ at order $\sqrt{\theta}$ for step $\theta$, so each minimizer is positive. For the Bregman divergence $D_R(Z,X)=R(Z)-R(X)-\nabla R(X)\cdot(Z-X)$ let}{由柯西不等式，$R$ 的值域长度至多 $2m$。平衡计划对取倍率 $s/(1+s)$ 时严格正且可行。从含零坐标的点向其移动步长 $\theta$，正则项有 $\sqrt\theta$ 阶的改善，故各极小点均严格正。对散度 $D_R(Z,X)=R(Z)-R(X)-\nabla R(X)\cdot(Z-X)$，令}
+\[
+ S_h=\max_{Z\in\mathcal K}\{g_h\cdot(X_h-Z)-D_R(Z,X_h)/a\}.
+\]
+\dual{First-order optimality implies the minimized objective increases by at least $a(g_h\cdot X_h-S_h)$ on adding $g_h$. Telescoping and testing the final minimum at $P\in\mathcal K$ gives $\sum_h(X_h-P)\cdot g_h\le2m/a+\sum_h S_h$. Also $0\le S_h\le X_h\cdot g_h\le1$. Only $j=J_h$ can contribute positively. With $x=X_{hj}$ and $z=\sqrt{Z_j}-\sqrt{x}$, completing the square gives}{由一阶最优性，加入 $g_h$ 后目标最小值至少增加 $a(g_h\cdot X_h-S_h)$。累加并在 $P\in\mathcal K$ 处上界末次最小值得 $\sum_h(X_h-P)\cdot g_h\le2m/a+\sum_h S_h$。且 $0\le S_h\le X_h\cdot g_h\le1$。只有 $j=J_h$ 能给出正贡献。记 $x=X_{hj}$、$z=\sqrt{Z_j}-\sqrt{x}$，配方得}
+\[
+ ag_{hj}(-2\sqrt{x}z-z^2)-z^2/\sqrt{xB_j}
+ \le a^2g_{hj}^2 x^{3/2}\sqrt{B_j}.
+\]
+\dual{Since $Y_h^2\le Y_h$, this yields $\mathbb E_h S_h\le a\sum_j c_{hj}\sqrt{X_{hj}B_j}\le\sqrt2 a$. For analysis fix $P$ maximizing the first slot's $F_h$ before that draw. It is predictable in the enlarged history including the hidden commitment. From $e^z\le1+z+z^2$ on $[0,1]$ and $P_j\le1$,}{由 $Y_h^2\le Y_h$ 得 $\mathbb E_h S_h\le a\sum_j c_{hj}\sqrt{X_{hj}B_j}\le\sqrt2 a$。仅在分析时，在首个时刻抽签前固定该时刻 $F_h$ 的最优解 $P$。对包含隐藏部署的扩充历史，$P$ 可预测。由 $[0,1]$ 上 $e^z\le1+z+z^2$ 及 $P_j\le1$，}
+\[
+ \mathbb E_h e^{\gamma P\cdot g_h}
+ \le1+\gamma\sum_jP_j c_{hj}\frac{X_{hj}}{X_{hj}+\gamma}
+ \left(1+\frac{\gamma P_j}{X_{hj}+\gamma}\right)
+ \le e^{\gamma P\cdot c_h}.
+\]
+\dual{Iterating and applying Markov gives $\sum_hP\cdot(g_h-c_h)\le l/\gamma$ except with probability $e^{-l}$. Since $X_h\cdot(c_h-\mathbb E_hg_h)\le m\gamma$, conditional Hoeffding bounds for $S_h-X_h\cdot g_h\in[-1,0]$ and $Y_h\in[0,1]$ give, together except with probability $4e^{-l}$,}{迭代后由 Markov 不等式，以至少 $1-e^{-l}$ 的概率有 $\sum_hP\cdot(g_h-c_h)\le l/\gamma$。因 $X_h\cdot(c_h-\mathbb E_hg_h)\le m\gamma$，对 $S_h-X_h\cdot g_h\in[-1,0]$ 和 $Y_h\in[0,1]$ 使用条件 Hoeffding 不等式，以至少 $1-4e^{-l}$ 的概率同时得到}
+\[
+ \begin{aligned}
+ \sum_h(X_h-P)\cdot c_h
+ &\le 2m/a+\sqrt2 aT+Tm\gamma+l/\gamma+\sqrt{Tl/2},\\
+ \left|1-s-2\overline Y-T^{-1}\sum_hF_h(X_h)\right|&\le\sqrt{2l/T}.
+ \end{aligned}
+\]
+\dual{Pathwise, $|F_h-F_*|\le d$, so $\max F_*-F_*(P)\le2d$ and $\max F_*-T^{-1}\sum_h F_h(P)\le3d$. Put $z=(1-s-2\overline Y-\sqrt{2l/T}-d)_+$. Substitution gives $z\le F_*(\overline X)_+$ and $\max F_*-z\le16\sqrt{ml/T}+4d$. Report $f(z)$ and normalize the two averaged flows by their common averaged scale. The claim follows from the $1/s$-Lipschitz bound for $f$ on $[0,\infty)$.}{逐路径有 $|F_h-F_*|\le d$，故 $\max F_*-F_*(P)\le2d$ 且 $\max F_*-T^{-1}\sum_h F_h(P)\le3d$。令 $z=(1-s-2\overline Y-\sqrt{2l/T}-d)_+$。代入得 $z\le F_*(\overline X)_+$ 及 $\max F_*-z\le16\sqrt{ml/T}+4d$。报告 $f(z)$，并以共同的平均倍率归一化两组平均流量。由 $f$ 在 $[0,\infty)$ 上的 $1/s$ Lipschitz 界即得结论。}
+
+\paragraph{\dual{Lemma S.4 (a list of score estimates).}{引理 S.4（得分估计名单）。}}
+\dual{For $0<t\le s/8$ and risk $\eta\le1/4$, set $m=m_1+m_2$, $k=\lfloor(r-1)/4\rfloor$, $R=k+1$ and}{取 $0<t\le s/8$，风险 $\eta\le1/4$，记 $m=m_1+m_2$、$k=\lfloor(r-1)/4\rfloor$、$R=k+1$，并设}
+\[
+ \begin{aligned}
+ a&=\log(2e(m+R-1)/R)+\log(1/\eta)/R,\qquad
+ T=\lceil320Da/t^2\rceil,\\
+ \beta&=t/16,\qquad \xi=\beta/(1+\beta),\qquad L=a/\xi^2 .
+ \end{aligned}
+\]
+\dual{In $2T$ slots we can construct at most $M$ affine estimates. With probability at least $1-\eta$, one has uniform error below $t/4$ for the average of the $2T$ scores $G_h$.}{利用 $2T$ 个时刻可构造至多 $M$ 个仿射估计。以至少 $1-\eta$ 的概率，至少一项对这 $2T$ 个 $G_h$ 的平均值具有小于 $t/4$ 的一致误差。}
+
+\dual{Independently choose a uniform seat each time and play its balanced plan. For coordinate $j$ in the concatenated designs $B=(B_1,B_2)$ let $C_j$ sum the probing rewards on visits. Write $\mu_j=T B_j\overline w_j$ for the sum of conditional means, with $\overline w$ averaging the two seats' reward coefficients over all slots. For signed integer vectors $d$ with $\|d\|_1\le k$ form}{每次独立均匀抽席并使用平衡计划。令 $C_j$ 为拼接设计 $B=(B_1,B_2)$ 中坐标 $j$ 受访时的试探收益总和，$\mu_j=T B_j\overline w_j$ 为条件均值之和，$\overline w$ 对所有时刻的两席收益系数取平均。枚举 $\|d\|_1\le k$ 的有符号整数向量，令}
+\[
+ \widehat w_j(d)=\frac{[(C_j+L)(1+\beta)^{2d_j}-L]_+}{TB_j},
+ \qquad \widehat G_d(p,q)=(p,q)\cdot\widehat w(d)-1 .
+\]
+\dual{For $k=0$ there is a single entry. Otherwise $m\le11n$ and $n/k\ge256$ give a count at most}{若 $k=0$ 则仅有一项。否则由 $m\le11n$、$n/k\ge256$，总数至多为}
+\[
+ 2^k\binom{m+k}k\le(24en/k)^k\le(n/(4k))^{4k}
+ \le\binom n{4k}\le M .
+\]
+\dual{In the analysis, round $\log((\mu_j+L)/(C_j+L))/(2\log(1+\beta))$ to the nearest integer $d_j^*$. The corrected numerator misses $\mu_j$ by at most $\beta(\mu_j+L)$, since projection to the positive half-line cannot hurt. The balance identity bounds the score error uniformly by $2\beta+\beta Lm/T<t/4$.}{仅在分析中，把 $\log((\mu_j+L)/(C_j+L))/(2\log(1+\beta))$ 舍入到最近整数 $d_j^*$。修正后的分子与 $\mu_j$ 相差至多 $\beta(\mu_j+L)$，取正部不会增加误差。平衡恒等式将得分的一致误差界为 $2\beta+\beta Lm/T<t/4$。}
+
+\dual{For every fixed vector $u$ with $\|u\|_\infty\le1/2$,}{对每个固定的 $\|u\|_\infty\le1/2$，有}
+\[
+ \mathbb E\exp\left(\sum_j[u_j(C_j-\mu_j)-u_j^2\mu_j]\right)\le1 .
+\]
+\dual{Indeed each draw adds a reward in $[0,1]$ to one coordinate. Apply $e^z\le1+z+z^2$ to its weighted increment, use $Y^2\le Y$, condition before the draw and iterate. If $|d_j^*|\ge v_j'\ge1$ for an integer $v_j'$, the larger of $C_j+L,\mu_j+L$ exceeds or equals the smaller times $(1+\beta)^{2v_j'-1}$. Hence}{每次抽签仅给一个坐标加上 $[0,1]$ 内的收益。对加权增量用 $e^z\le1+z+z^2$ 及 $Y^2\le Y$，逐次取抽签前条件期望即可。对正整数 $v_j'$，若 $|d_j^*|\ge v_j'$，则 $C_j+L,\mu_j+L$ 中较大者至少是较小者的 $(1+\beta)^{2v_j'-1}$ 倍，故}
+\[
+ |C_j-\mu_j|\ge\beta(\min\{C_j,\mu_j\}+v_j'L)
+ \ \Longrightarrow\ |C_j-\mu_j|\ge\xi(\mu_j+v_j'L).
+\]
+\dual{If $\|d^*\|_1\ge R$, some integer $0\le v'\le|d^*|$ sums to $R$. Enumerate each such vector of total $R$ and both signs on its support. For $u_j=\pm\xi$ there, zero elsewhere, matching the signs of $C_j-\mu_j$ makes the exponent at least $\xi^2LR=aR$. Thus the probability is at most $2^R\binom{m+R-1}R e^{-aR}\le\eta$. This argument permits the conditional means to depend on earlier probes.}{若 $\|d^*\|_1\ge R$，则存在总和为 $R$ 的整数向量 $0\le v'\le|d^*|$。枚举所有总和为 $R$ 的此类非负向量及其支持上的符号。令支持上 $u_j=\pm\xi$，其余为零。与 $C_j-\mu_j$ 符号相符时指数至少为 $\xi^2LR=aR$。故该事件概率至多为 $2^R\binom{m+R-1}R e^{-aR}\le\eta$。推导允许条件均值依赖此前的试探。}
+
+\subsection{\dual{Choosing a block after the final report}{收到末次报告后选择区块}}
+
+\dual{Measure age by $N+1-h$. Use the disjoint blocks of ages $(2^{j-1},2^j]$ with $D/s^2\le2^j\le N$. Let $J$ count the blocks. Always allow a trivial answer of error at most one, using zero, any witness, or a complete switch to a known equilibrium. If $J=0$ use this answer. Otherwise run fresh procedures in chronological order with}{用 $N+1-h$ 表示年龄。对 $D/s^2\le2^j\le N$，取年龄落在 $(2^{j-1},2^j]$ 的互不相交区块。记区块数为 $J$。始终允许误差至多为一的平凡解，即报零、任选证人或完全切换到由规则求得的均衡。若 $J=0$ 就选平凡解。否则按时间顺序在各区块重启算法，取}
+\[
+ H_0=\min\{S,J\},\qquad \eta=\delta/H_0,\qquad A'=A+\log(H_0)/b .
+\]
+\dual{A block has length $m'=2^{j-1}$. At the deadline take $d=V_{2^j}$, which includes $v_N$ and covers the entire block by the triangle inequality. For estimates or witnesses use Lemma S.3. For lists set $t=64\sqrt{DA'/m'}$. If $t>s/8$ use the trivial answer. Otherwise $R\ge r/4$, $m\le11n$ and $n/r\ge64$ in Lemma S.4 give $a\le4A'$ and $2T\le5m'/8+2\le m'$. Use the first $2T$ slots. Apply Lemma S.2 to each estimate with radius $t/4+d$. Some entry then has error at most $2(t/4+d)/s$ on the block's good event.}{每块长度为 $m'=2^{j-1}$。截止时取 $d=V_{2^j}$，它包含 $v_N$，由三角不等式覆盖全块。估值和证人使用引理 S.3。名单取 $t=64\sqrt{DA'/m'}$。若 $t>s/8$ 则使用平凡解。否则引理 S.4 中 $R\ge r/4$、$m\le11n$ 且 $n/r\ge64$，故 $a\le4A'$ 且 $2T\le5m'/8+2\le m'$。使用前 $2T$ 个时刻，再以半径 $t/4+d$ 对每项估计应用引理 S.2。该块好事件上某项误差至多为 $2(t/4+d)/s$。}
+
+\dual{Choose only the smallest guaranteed bound, breaking ties deterministically. The chosen index depends on reports and fixed parameters alone. The image of the report support thus contains at most $H_0$ nontrivial indices, even though the learner need not know this image. Given any permitted initial variable, union-bound the bad events for this fixed set of indices, then average. Conditioning on a realized feedback-dependent report vector could invalidate the concentration bounds. For a privately precommitted vector preserving fresh sampling, condition on it from the start and set $H_0=1$. Only the selected block needs to succeed. The returned list always has length at most $M$.}{只交付保证界最小的一项，以固定规则打破平局。所选区块仅由报告与固定参数决定。因此，即使学习者不知道报告支持集的像，该像也至多含 $H_0$ 个非平凡区块编号。给定允许的初始变量，对此固定编号集合的坏事件取并集，再对初始变量平均。若报告依赖对局反馈，事后以报告为条件可能破坏集中界。对预先确定且保持新鲜采样的报告向量，可从一开始就以其为条件，取 $H_0=1$，只需所选区块成功。实际输出的名单始终至多有 $M$ 项。}
+
+\dual{For any suffix $w$, take $2^j\le w<2^{j+1}$. Either $m'>w/4$ and $V_{2^j}\le V_w$, or $w<2D/s^2$ and its benchmark term already costs a constant. The trivial fallback for $t>s/8$ also costs at most $512\sqrt{DA'/m'}/s$. Since $J\le1+\log_2(Ns^2/D)$ when positive, comparing with the minimizing suffix proves both upper bounds.}{对每个后缀 $w$，取 $2^j\le w<2^{j+1}$。若区块存在，则 $m'>w/4$ 且 $V_{2^j}\le V_w$。否则 $w<2D/s^2$，基准该项已有常数下界。$t>s/8$ 时平凡解代价也至多为 $512\sqrt{DA'/m'}/s$。因 $J>0$ 时 $J\le1+\log_2(Ns^2/D)$，与最优后缀比较即得两个上界。}
+
+\subsection{\dual{One tree for the three lower bounds}{三种下界共用的博弈树}}
+
+\paragraph{\dual{Lemma S.5 (signals and required outputs).}{引理 S.5（信号与输出约束）。}}
+\dual{For $0<\varepsilon\le1/8$ put $t=s\varepsilon$. The row can exit for zero or chooses task $i\in[n]$ and sign $\tau=\pm1$. The column sees only $i$. It concedes for row reward one or plays $R_l$ with row reward $(1+\tau l)/2$, $l=\pm1$. The probing row observes only its own move and reward. This tree has $D_1+D_2=4n+2$. Let $p^\circ$ choose task one with a fair sign and $q^\circ$ play fair $R$ everywhere. Both secure $1/2$. The incumbent row exits with probability $2s$, otherwise playing $p^\circ$.}{取 $0<\varepsilon\le1/8$，令 $t=s\varepsilon$。行方可退出得零，或选任务 $i\in[n]$ 和符号 $\tau=\pm1$。列方只见 $i$，可认输令行方得一，或选 $R_l$ 令行方得 $(1+\tau l)/2$，其中 $l=\pm1$。试探行方只见自己的行动和收益。该树满足 $D_1+D_2=4n+2$。令 $p^\circ$ 在任务一均匀选符号，$q^\circ$ 处处均匀选 $R$。双方均可保证 $1/2$。旧行方以概率 $2s$ 退出，否则使用 $p^\circ$。}
+
+\dual{\textbf{Estimates and witnesses.} The null column is $q^\circ$. Alternative $i$ concedes with probability $8t$ at $i$ and otherwise plays fair $R$. Its optimal gap at replacement rate $z$ is $(1-z)(s+4t)$, by testing the row with $q^\circ$ and the column with a fair sign at $i$. Replacing by $(p^\circ,q^\circ)$ attains equality. Thus the budgets are zero and $4\varepsilon/(1+4\varepsilon)>2\varepsilon$. A witness placing at most half its row mass on $i$ has $G_*\le s+2t$. Its shortfall is at least}{\textbf{估值与证人。}零世界的旧列方为 $q^\circ$。备择 $i$ 在 $i$ 处以概率 $8t$ 认输，其余均匀选 $R$。用 $q^\circ$ 检验行方，并在 $i$ 处均匀选符号检验列方，得到替换率 $z$ 下最优间隙的下界 $(1-z)(s+4t)$，用 $(p^\circ,q^\circ)$ 替换即取等号。两个预算分别为零和 $4\varepsilon/(1+4\varepsilon)>2\varepsilon$。若证人在 $i$ 上放置的行方质量至多一半，则 $G_*\le s+2t$，强度缺口至少为}
+\[
+ \frac{4\varepsilon}{1+4\varepsilon}-\frac{2\varepsilon}{1+2\varepsilon}
+ =\frac{2\varepsilon}{(1+4\varepsilon)(1+2\varepsilon)}>\varepsilon.
+\]
+\dual{Only a row probe at $i$ is informative. Its binary mean rises from $1/2$ to $1/2+4t$. The null-to-alternative KL divergence per visit is $-\frac12\log(1-64t^2)\le128t^2$. The hidden concession indicator is excluded.}{只有在 $i$ 处的行试探提供信息，二元收益均值从 $1/2$ 升至 $1/2+4t$。每次访问从零世界到备择的相对熵为 $-\frac12\log(1-64t^2)\le128t^2$。记录中不能加入隐藏的认输指示量。}
+
+\dual{\textbf{Lists.} Reserve task $n$ for fair play by the column. On the other $n_0=n-1$ tasks encode $\sigma\in\{\pm1\}^{n_0}$ by conceding with probability $2s/3$ and otherwise drawing $l$ of mean $\kappa\sigma_i$, where $\kappa=14t/(3-2s)\le7t$. The expected row payoff at $(i,\tau)$ is $1/2+s/3+7t\tau\sigma_i/3$. Testing with fair signs at any active task and with $q^\circ$ gives gap at least $(1-z)4s/3$. At $z=1/4$, $p^\circ$ and a nonconceding column with mean $-14t\sigma_i$ on active tasks and zero elsewhere attain $s$. Hence $\lambda_*=1/4$.}{\textbf{名单。}保留任务 $n$ 让列方均匀选 $R$。在其余 $n_0=n-1$ 个任务上编码 $\sigma\in\{\pm1\}^{n_0}$。列方以概率 $2s/3$ 认输，否则选均值为 $\kappa\sigma_i$ 的 $l$，其中 $\kappa=14t/(3-2s)\le7t$。行方选 $(i,\tau)$ 得到的期望收益为 $1/2+s/3+7t\tau\sigma_i/3$。在任一活跃任务均匀选符号并用 $q^\circ$ 检验，可得间隙至少为 $(1-z)4s/3$。在 $z=1/4$ 时，取 $p^\circ$ 和不认输的替代列方，令活跃任务的符号均值为 $-14t\sigma_i$、保留任务为零，即可达到 $s$。故 $\lambda_*=1/4$。}
+
+\dual{For a proposed column let $a_i=v_i(R_+)-v_i(R_-)$. If $\sigma_i a_i\ge0$, testing with $(i,\sigma_i)$ and $q^\circ$ at any $z\le1/4+\varepsilon$ gives}{对候选列方记 $a_i=v_i(R_+)-v_i(R_-)$。若 $\sigma_i a_i\ge0$，则在任意 $z\le1/4+\varepsilon$ 时用 $(i,\sigma_i)$ 和 $q^\circ$ 检验均得到}
+\[
+ \Gamma(z,u,v)\ge(1-z)(4s+7t)/3\ge s+t(5-28\varepsilon)/12>s .
+\]
+\dual{Thus every qualifying entry decodes the entire string as $-\operatorname{sign}(a_i)$, with ties resolved arbitrarily for other entries. Augment the analytical record only in this family with the incumbent column's actual actions. The divergence of a sign flip per affected visit, in either direction, is}{因此每个合格条目均按 $-\operatorname{sign}(a_i)$ 解码出整个串，其他条目遇到零可任意解码。仅在此族中，分析记录加入旧列方的实际行动。每次受影响访问的符号翻转在任一方向的相对熵均为}
+\[
+ (1-2s/3)\kappa\log\frac{1+\kappa}{1-\kappa}
+ \le\frac{98t^2}{1-49t^2}\le128t^2.
+\]
+\dual{Let $C=\binom{n-1}{2r}$. We use $M/C<.034$. For $r=1$ the ratio is at most $(n+1)/\binom{n-1}2\le65/1953$. Otherwise the binomial estimates $\sum_{j\le r}\binom nj\le(en/r)^r$ and $\binom{n-1}{2r}\ge((n-1)/(2r))^{2r}$ give}{记 $C=\binom{n-1}{2r}$。下文使用 $M/C<.034$。若 $r=1$，比值至多为 $(n+1)/\binom{n-1}2\le65/1953$。否则由二项式估计 $\sum_{j\le r}\binom nj\le(en/r)^r$ 及 $\binom{n-1}{2r}\ge((n-1)/(2r))^{2r}$ 得}
+\[
+ M/C\le [4e(r/n)(n/(n-1))^2]^r<.034 .
+\]
+
+\paragraph{\dual{The constant term.}{常数项。}}
+\dual{Use constant deployments and zero reports. If error $\varepsilon\le1/8$ is achievable with failure probability at most $\delta$, we claim $Nt^2\gtrsim DA$. For estimates let $E_i$ denote the event that the answer falls in the alternative interval, and for witnesses that task $i$ has strict majority. Averaging over uniform $i$, the null probability is at most $\delta$ or $1/n$, respectively, and the alternative probability is at least $1-\delta$. The chain rule, data processing and joint convexity of binary relative entropy $\operatorname{kl}$ imply}{取恒定部署和全零报告。若以至多 $\delta$ 的失败概率能达到误差 $\varepsilon\le1/8$，则必有 $Nt^2\gtrsim DA$。对估值，令 $E_i$ 为答案落在备择区间内的事件。对证人，令其为任务 $i$ 获得严格过半质量的事件。对均匀 $i$ 平均，零世界概率分别至多为 $\delta$ 或 $1/n$，备择概率至少为 $1-\delta$。由链式法则、数据处理和二元相对熵 $\operatorname{kl}$ 的联合凸性，}
+\[
+ 128t^2N/n\ge \operatorname{kl}(1/4,1-\delta)
+ \ge 3\ell/4-\log2\ge\ell/4 .
+\]
+\dual{Indeed under the null a probe visits the random location with probability at most $1/n$. For lists choose a uniform $\sigma$ and an independent uniform $2r$-subset $I$ of active coordinates. Let $\tau=\sigma^I$ flip these coordinates. The event that the list decodes $\tau$ has average probabilities at most $u=M/C$ under $\sigma$ and at least $1-\delta$ under $\tau$. Under either generating string, $I$ is independent of that string, so the expected affected visits are at most $2rN/(n-1)$. Applying the same argument in both directions gives}{这里零世界每次试探命中随机位置的概率至多为 $1/n$。对名单取均匀 $\sigma$，再独立均匀抽取活跃坐标中的 $2r$ 元子集 $I$，令 $\tau=\sigma^I$ 翻转这些坐标。名单解码出 $\tau$ 的事件在 $\sigma$ 下平均概率至多 $u=M/C$，在 $\tau$ 下至少 $1-\delta$。无论由哪个串生成对局，$I$ 均与生成串独立，故受影响访问的期望次数至多为 $2rN/(n-1)$。双向使用同一论证得}
+\[
+ 128t^2\frac{2rN}{n-1}
+ \ge\max\{\operatorname{kl}(1-\delta,u),\operatorname{kl}(u,1-\delta)\}
+ \gtrsim r\log(n/r)+\ell .
+\]
+\dual{For the last step $u\le[4e(r/n)(n/(n-1))^2]^r$ also holds at $r=1$. Use $\operatorname{kl}(p,q)\ge p\log(1/q)-\log2$ and its complement, with $n/r\ge64$. Consequently the static error is at least a constant times $\min\{1,\sqrt{DA/N}/s\}$, proving the constant factor for every report model.}{最后一步中 $u\le[4e(r/n)(n/(n-1))^2]^r$ 在 $r=1$ 也成立。使用 $\operatorname{kl}(p,q)\ge p\log(1/q)-\log2$ 及其补事件形式，并代入 $n/r\ge64$。因此静态误差至少为 $\min\{1,\sqrt{DA/N}/s\}$ 的常数倍，在所有报告模型中均给出常数因子下界。}
+
+\subsection{\dual{A service that decides when to stop updating}{依观测决定何时停止更新的服务方}}
+
+\paragraph{\dual{The schedule.}{时间安排。}}
+\dual{It remains to prove the additional factor. Write $X=Ns^2/D$. We may assume $X\ge56$ and $S\ge4$, since otherwise the constant lower bound suffices. Choose the largest integer $4\le K\le S$ for which $\sum_{j=1}^K(m_j+1)\le N$, where}{下面证明额外因子。令 $X=Ns^2/D$。可设 $X\ge56$ 且 $S\ge4$，否则常数下界已足够。取满足 $\sum_{j=1}^K(m_j+1)\le N$ 的最大整数 $4\le K\le S$，其中}
+\[
+ q=1+\lceil\log K\rceil,\qquad
+ m_j=\lceil D\log K/s^2\rceil q^{K-j},\qquad
+ p=K^{-1/2}.
+\]
+\dual{At $K=4$ the normalized length is at most $40\log4+44/1032<56$. Unless $K=S$, failure to fit $K+1$ gives $X\le O(\log(K+1))(K+1)^{K+1}$. Thus $\log K\gtrsim\min\{\log S,\log(1+\log X)\}$. Put $n_0=n$ for estimation and witnesses and $n_0=n-1$ for lists. In stage $j$ use Lemma S.5 with}{当 $K=4$ 时，归一化所需长度至多为 $40\log4+44/1032<56$。若 $K\ne S$，由容不下 $K+1$ 段得 $X\le O(\log(K+1))(K+1)^{K+1}$。因此 $\log K\gtrsim\min\{\log S,\log(1+\log X)\}$。估值与证人取 $n_0=n$，名单取 $n_0=n-1$。第 $j$ 段使用引理 S.5，取}
+\[
+ t_j=\frac1{256}\sqrt{\frac{n_0\log K}{b m_j}},\qquad
+ \varepsilon_j=t_j/s\le1/8.
+\]
+
+\dual{Each stage has $m_j$ slots preceded by one reset slot, with extra resets padding the start. The row stays fixed. At a reset the column concedes everywhere. Unless frozen, at every stage draw a fresh fair bit $Z$ and uniform label $I$. For estimates or witnesses this selects the null ($Z=0$) or alternative $I$ ($Z=1$). For lists draw an independent uniform base string $\sigma$ and a uniform $2r$-subset $I$ of the active tasks. Deploy $\sigma$ or $\sigma^I$ according to the bit. Keep the deployment fixed within the stage.}{每段长 $m_j$ 个时刻，段前有一次复位，开头多余时刻用复位填充。行方始终固定，复位时列方处处认输。若尚未冻结，每段重新抽公平位 $Z$ 和均匀标签 $I$。对估值或证人，$Z=0$ 选零世界，$Z=1$ 选备择 $I$。对名单，独立抽均匀基础串 $\sigma$，标签 $I$ 是活跃任务的均匀 $2r$ 元子集。按该位部署 $\sigma$ 或 $\sigma^I$。段内保持部署不变。}
+
+\dual{At stage end the service may freeze this deployment through $N+1$, canceling every later reset. Always copy deployment $N$ to $N+1$ and report $v_N=0$. The last stage uses a virtual freeze coin for analysis. The exact distance between a reset and any stage is $1/2$. Every task gives row reward at least $1/2$ in expectation and some task gives exactly $1/2$, by the reserved task for lists and $7t_j<s$. Exit never changes. Thus every report lies in $\{0,1/2\}$. The occurrence of a reset may carry information. The complete vector is determined by the first frozen stage, with no freeze giving the same vector as a last-stage freeze. There are at most $K$ vectors.}{段末服务方可冻结当前部署直至 $N+1$，取消以后所有复位。总是把第 $N$ 次部署复制到 $N+1$ 并报告 $v_N=0$。末段用虚拟冻结币定义分析事件。复位与任何一段的精确距离均为 $1/2$。每个任务的行方期望收益至少为 $1/2$，且有任务恰好为 $1/2$，名单族中这由保留任务和 $7t_j<s$ 保证。退出收益不变。因此每次报告均在 $\{0,1/2\}$ 中。是否复位本身可以传递信息。完整向量由首次冻结的段号确定，始终未冻结与末段冻结给出相同向量，故至多有 $K$ 个向量。}
+
+\paragraph{\dual{The decision uses only past play.}{冻结决策只用过去对局。}}
+\dual{Fix a reached stage, the entry history and the base string if present. Let $Q,P_I$ be the two laws of the stage record through the final outcome, before the freeze coin and outgoing report. Include the learner's random tape in the analysis if desired. It cancels in $R_I=dP_I/dQ$. The incumbent column needs only the queried task and its own binary outcome for estimates or witnesses, or the task and its actual action for lists. Multiply the corresponding likelihood ratios at affected visits. All other probes and skips contribute one. No probing sign, private tape or future draw is required.}{固定一个到达的阶段、进入历史和适用时的基础串。令 $Q,P_I$ 为直至该段末局结果、尚未抽冻结币也未公布下一次变化量时的两种记录律。分析中可包含学习者随机带，它在 $R_I=dP_I/dQ$ 中抵消。服务方在估值和证人族中只用旧列方的任务及二元结果，在名单族中只用其任务及实际行动。受影响访问乘入相应似然比，其余试探和跳过均贡献一。计算无须试探符号、私有随机带或未来抽签。}
+
+\dual{Put $E=\{R_I\ge p\}$. Freeze with probability $p$ under $Z=0$, and with probability $p/R_I$ on $E$ and zero elsewhere under $Z=1$. Under $Q$, visits are independent of the auxiliary label. Thus}{令 $E=\{R_I\ge p\}$。若 $Z=0$，以概率 $p$ 冻结。若 $Z=1$，在 $E$ 上以概率 $p/R_I$ 冻结，其余不冻结。在 $Q$ 下访问与辅助标签独立，故}
+\[
+ \mathbb E_{I,Q}[R_I-1-\log R_I]
+ =\mathbb E_I\operatorname{KL}(Q\|P_I)
+ \le128t_j^2m_j(2b/n_0)=\log K/256 .
+\]
+\dual{On $E^c$ the nonnegative integrand is at least $p-1-\log p\ge\log K/8$ for $K\ge4$ (check at four and differentiate in $\log K$). Thus $\Pr_{I,Q}(E^c)\le1/32$. Averaging over the entire stage, the conditional chance of a freeze is $p(1+\Pr_{I,Q}(E))/2\in[63p/64,p]$. The probability $\gamma$ of some freeze is at least $1-\exp(-63\sqrt K/64)>.85$.}{当 $K\ge4$，在 $E^c$ 上非负被积函数至少为 $p-1-\log p\ge\log K/8$，可在 $K=4$ 处验证后对 $\log K$ 求导。因此 $\Pr_{I,Q}(E^c)\le1/32$。对全段取平均，给定进入历史的冻结概率为 $p(1+\Pr_{I,Q}(E))/2\in[63p/64,p]$。发生冻结的总概率 $\gamma$ 至少为 $1-\exp(-63\sqrt K/64)>.85$。}
+
+\paragraph{\dual{Why later probes do not resolve the ambiguity.}{为何剩余试探不足以消除歧义。}}
+\dual{Form two auxiliary laws $\Lambda_0,\Lambda_1$. Both draw uniform $I$, generate this stage under $Q$ and set all future reports to zero. Continue through output under the null or alternative deployment, respectively. The second law serves only for comparison and need not be a legal deployment path. The actual subprobability measures for the two freeze branches, including the fair bit, are exactly}{构造辅助律 $\Lambda_0,\Lambda_1$。两者均取均匀 $I$，以 $Q$ 生成本段，把后续报告均置零，再分别用零世界或备择部署延续直到算法输出。第二个律只作分析比较，无须对应合法部署路径。计入公平位后，两个实际冻结分支的子概率测度恰为}
+\[
+ (p/2)\,d\Lambda_0,\qquad (p/2)\mathbf1_E\,d\Lambda_1 .
+\]
+\dual{The factor $R_I$ in the alternative stage law cancels against the freeze probability. Under $\Lambda_0$ the entire record excluding the label is independent of $I$. At most $F_j\le2m_j/(q-1)$ slots remain by geometric summation, including canceled resets. The joint laws include the label. By the chain rule and Pinsker's inequality,}{备择段记录律的因子 $R_I$ 与冻结概率中的分母抵消。$\Lambda_0$ 下去掉标签的完整记录与 $I$ 独立。由几何级数求和，计入已取消的复位，余下时刻数 $F_j\le2m_j/(q-1)$。两个联合律都包括标签。由链式法则和 Pinsker 不等式，}
+\[
+ \operatorname{KL}(\Lambda_0\|\Lambda_1)
+ \le128t_j^2F_j(2b/n_0)\le1/128,\qquad
+ \operatorname{TV}(\Lambda_0,\Lambda_1)\le1/16 .
+\]
+\dual{Consequently, for any alternative failure event $A_1$ at tolerance $\varepsilon_j$, $\Lambda_1(E\cap A_1)\ge\Lambda_0(A_1)-1/32-1/16$. This comparison already accounts for the decision to stop.}{因此对容差 $\varepsilon_j$ 下的任意备择失败事件 $A_1$，有 $\Lambda_1(E\cap A_1)\ge\Lambda_0(A_1)-1/32-1/16$。此比较已计入停止决策。}
+
+\dual{Sum over stages, weighting each entry history including the base string by its actual probability of being reached times $p/2$. Denote this measure by $W$. Its total mass is at least $\gamma/2$ because the conditional freeze probability is at most $p$. Under $\Lambda_0$ the two estimation intervals are disjoint, so the two failure probabilities sum to at least one. For witnesses, alternative success has probability at most $1/n$. For lists it has probability at most $\mathbb E_{\Lambda_0}|\mathcal L|/C$, and}{对各段求和，每个进入历史连同基础串按其实际到达概率乘 $p/2$ 加权，记该测度为 $W$。因给定进入历史的冻结概率至多为 $p$，总质量至少为 $\gamma/2$。在 $\Lambda_0$ 下，两个估值成功区间不交，故两种失败概率之和至少为一。对证人，备择成功概率至多 $1/n$。对名单则至多为 $\mathbb E_{\Lambda_0}|\mathcal L|/C$，且}
+\[
+ \int \mathbb E_{\Lambda_0}|\mathcal L|\,dW
+ =\mathbb E\big[|\mathcal L|\mathbf1_{\{\text{\dual{first freeze on the null branch}{首次冻结在零分支}}\}}\big]\le M .
+\]
+\dual{Only the unconditional length cap is used. If guarantees are stated for deterministic update rules, first sample the service's auxiliary coins and labels as a private tape, then average those guarantees. Combining the branches for estimation, or using just alternative freezes and the hit bounds for the other tasks, the probability of a freeze with excessive error is at least}{此处只用无条件期望长度上限。若保证仅对确定性更新规则表述，可先将服务方的辅助随机币及标签抽成私有随机带，再对逐规则保证取平均。估值合并两个分支，证人和名单仅计备择冻结并扣除命中概率，得到冻结且误差超过相应容差的概率至少为}
+\[
+ \frac{\gamma}{2}(1-1/32-1/16)-.034>.35>\delta .
+\]
+\dual{On a freeze in stage $j$, $V_{m_j}=0$ including the final report. Since $D\le5n_0$,}{若在第 $j$ 段冻结，则包括末次报告在内有 $V_{m_j}=0$。由 $D\le5n_0$，}
+\[
+ \frac{\varepsilon_j}{\mathcal B}
+ \ge\frac{1}{256}\sqrt{\frac{n_0\log K}{DbA}}
+ \ge\frac{1}{256}\sqrt{\frac{\log K}{5bA}} .
+\]
+\dual{A smaller factor fails too often. Combining this with the constant term proves Theorem S.1.}{更小的因子无法达到所需成功概率。结合常数项即证定理 S.1。}\hfill$\square$

@@ -1,0 +1,19 @@
+{
+  "nonforced_information_sets": [
+    1,
+    16,
+    208,
+    2088,
+    14928
+  ],
+  "sequences": 29856,
+  "histories": 518400,
+  "distinct_network_states": 1559,
+  "parameters": 9350,
+  "alpha": 8.333333333333334e-05,
+  "c": 0.04788664066003844,
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "torch": "2.9.1+cpu",
+  "gap_reference": 0.008603430737375111
+}

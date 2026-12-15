@@ -1,0 +1,100 @@
+\section{\dual{One deadline, many possible update records}{一个截止时刻，多种可能的更新记录}}\label{sec:rate}
+
+\dual{Let $\ell=\log(1/\delta)$, $0<\delta\le 1/4$. For a suffix of $w$ probes define}
+{令 $\ell=\log(1/\delta)$，$0<\delta\le 1/4$。对最后 $w$ 局定义}
+\begin{equation}\label{eq:oracle}
+ V_w=\sum_{h=N-w+1}^{N}v_h,\qquad
+ \risk=\min\left\{1,\min_{1\le w\le N}\left(\sqrt{\ell/w}+V_w\right)\right\}.
+\end{equation}
+\dual{This benchmark trades sampling noise against a bound on movement to the target. The last update costs $v_N$ even for one observation. The benchmark is evaluated on the realized path. An estimator competes at factor $C$ if $|\widehat g-g_*|\le C\risk$ with probability at least $1-\delta$ on every allowed process. A certificate must instead satisfy $0\le g_*-L\le C\risk$ on the same event. Both requirements rule out a vacuous answer on quiet paths.}
+{这一基准权衡抽样噪声和到达目标前的变化。即使只用最后一局，也须计入 $v_N$。基准取决于实际路径。若对每个允许的过程，$|\widehat g-g_*|\le C\risk$ 的概率至少为 $1-\delta$，则称估计器的竞争因子为 $C$。下界证书要求在同一事件上满足 $0\le g_*-L\le C\risk$。在平稳路径上，两种要求都排除了无信息的回答。}
+
+\paragraph{\dual{What counts as adaptation?}{怎样计量响应的自由度？}}
+\dual{Before testing, the server may draw an exogenous seed $U$. Conditional on $U$, all freshness and commitment requirements still hold. Suppose the \emph{entire} vector $(v_1,\ldots,v_N)$ then has at most $S$ possible values, where $S\in\mathbb N\cup\{\infty\}$. The auditor need not see $U$ or the support. Thus $S=1$ allows a randomly prescheduled log revealed only as play proceeds, with policies still free to react within its bounds. Setting $U$ constant gives the unconditional case. A binary entry at each time can encode exponentially many vectors.}
+{服务方可在检验前抽取外生随机种子 $U$。给定 $U$，新鲜抽样和预先承诺的条件依然成立。设此时\emph{整条}日志 $(v_1,\ldots,v_N)$ 至多有 $S$ 种取值，$S\in\mathbb N\cup\{\infty\}$。核验方无需看见 $U$ 或支持集。因而 $S=1$ 允许随机预排、逐局披露日志，策略仍可在界内响应。取 $U$ 为常量即为无条件版本。即使每一项只有两种值，整条日志仍可能有指数多种取值。}
+
+\paragraph{\dual{Theorem 1 (sharp price of a responsive log).}{定理 1（响应式日志的紧代价）。}}
+\dual{Write $J=1+\lfloor\log_2 N\rfloor$, $M=\min\{S,J\}$. Over finite games, locked challenges and admissible servers, the optimal worst-case factors for point estimates and lower certificates, given $S$, are both}
+{记 $J=1+\lfloor\log_2 N\rfloor$，$M=\min\{S,J\}$。在有限博弈、锁定挑战和合规服务方中取最坏情形，给定 $S$ 时点估计与下界证书的最优竞争因子均为}
+\begin{equation}\label{eq:rate}
+                    \Theta\!\left(\sqrt{1+\frac{\log M}{\ell}}\right).
+\end{equation}
+\dual{A single point estimator attains this for every $S$ without knowing it. The lower bound holds with exact global distances taking only two values, even with a guaranteed one-half retention of each old policy on every update.}
+{同一个点估计器无需知道 $S$ 即可同时达到各档速率。即使公布的全局距离精确且只有两种取值，并承诺每次更新都保留至少一半旧策略，下界仍成立。}
+
+\dual{For fixed confidence this ranges from a constant to order $\sqrt{\log\log N}$. Knowledge of $S$ plays a different role for a signed decision. Call a test honest at threshold $\tau$ if $\Pr(D=1,\ g_*\le\tau)\le\delta$ for every allowed process.}
+{固定置信度时，该因子从常数增长到 $\sqrt{\log\log N}$ 的量级。对要作出方向性决策的核验器，知道 $S$ 的作用不同。在每个允许的过程上都满足 $\Pr(D=1,\ g_*\le\tau)\le\delta$ 的检验，称为在阈值 $\tau$ 处控制误报。}
+
+
+\paragraph{\dual{Theorem 2 (the cost of guarding against feedback).}{定理 2（防范反馈的代价）。}}
+\dual{Let $K=\min\{S,\lfloor\sqrt{\log N}\rfloor\}\ge2$ and $|\tau|\le1/2$. There is a game and a locked challenge such that for every test honest over the $S$-class, some server with a deterministic \emph{prescheduled} log has miss probability above $.30$ and}
+{设 $K=\min\{S,\lfloor\sqrt{\log N}\rfloor\}\ge2$ 且 $|\tau|\le1/2$。存在一个博弈和一个锁定挑战，使得对整个 $S$ 类控制误报的每个检验，都有一个采用\emph{预排}确定性日志的服务方使漏报概率大于 $.30$，且}
+\[
+                  g_*-\tau\ \ge\ \frac{1}{256}\sqrt{\frac{\log K}{\ell}}\,\risk .
+\]
+\dual{At fixed confidence as $N$ grows, an honest lower bound for arbitrary feedback cannot adapt its width to $S=1$ at constant cost. An estimate judged only by absolute error can. The separation concerns simultaneous guarantees across model classes, not a penalty for knowing a log late.}
+{因此，当置信度固定、$N$ 增长时，要求在任意反馈下有效的下界无法同时在 $S=1$ 类上以常数代价自适应控制宽度。只考察绝对误差的点估计却可以。这一区别来自跨模型类的同时保证。仅仅晚些看到预排日志并不产生该代价。}
+
+\subsection{\dual{Upper bound and the role of selection}{上界与窗口选择}}
+\dual{Among dyadic suffixes $w=1,2,4,\ldots\le N$, minimize $\sqrt{\ell/w}+V_w$, breaking ties by length. Include the trivial choice with cost one. Use its estimate zero or the selected suffix mean $\bar Y_w$. Rounding down a candidate length at most multiplies the cost by $\sqrt2$. The selection uses only the log. Given $U$, at most $M$ nontrivial indices can be selected. This set is fixed under the conditional law, even though the winning index may depend on every outcome. For each fixed suffix, iterated conditional Hoeffding applied to $Y_h-g_h$ and a union bound over these indices give}
+{在二次幂长度 $w=1,2,4,\ldots\le N$ 中最小化 $\sqrt{\ell/w}+V_w$，平局按长度判定。再加入代价为一的平凡选择。平凡选择输出零，否则输出后缀均值 $\bar Y_w$。长度向下舍入至二次幂至多将代价放大 $\sqrt2$ 倍。选择过程只读日志。给定 $U$ 后，至多有 $M$ 个可能入选的非平凡窗口。这组候选在条件分布下固定，尽管最终选中哪个窗口可能取决于每局结果。对每个固定后缀的 $Y_h-g_h$ 迭代应用条件 Hoeffding 界，再对候选取并合界，得到}
+\begin{equation}\label{eq:basic}
+ \left|\bar Y_w-g_*\right|
+ \le \sqrt{2\log(2M/\delta)/w}+V_w
+ \qquad \dual{\text{simultaneously with probability at least }}{\text{同时成立的概率至少为 }}1-\delta .
+\end{equation}
+\dual{Here the drift term follows by a pathwise triangle inequality \emph{after} concentration. Integrate over $U$. Subtract the radius for a lower certificate, using $-1$ on the trivial choice. Its shortfall is at most twice the radius. The point estimate uses no $M$. Notice why the same argument would fail if we conditioned on the observed log to claim that selection was fixed. The log itself can select atypical noise.}
+{漂移项在集中事件成立\emph{之后}沿路径用三角不等式加入。再对 $U$ 积分。下界证书减去上述半径，平凡选择则输出 $-1$，短缺至多为半径的两倍。点估计无需使用 $M$。若直接对观测到的日志条件化，再把选择当作固定，这个论证就失效了。日志本身可以挑出异常噪声。}
+
+\subsection{\dual{A fixed-deadline testing construction}{固定终点下的检验构造}}
+\dual{We prove both lower bounds at once. The difficulty is that even after a server stops updating, the auditor keeps collecting fresh evidence. We give the server a sequence of opportunities to stop on a misleading record. Each opportunity is long relative to the \emph{entire} remaining horizon.}
+{下面同时证明两个下界。难点在于，即使服务方停止更新，核验方仍能继续收集新证据。我们给服务方一系列在误导性记录上停止更新的机会。每段长度相对其后\emph{全部}剩余时长都足够大。}
+
+\paragraph{\dual{A game with truthful binary reports.}{如实报告二值变化的博弈。}}
+\dual{Use zero-based indices, $x=p=$ row zero and $q$ choosing column two with probability $1/2-\tau$ and column one otherwise. Set}
+{从零编号，令 $x=p=$ 第零行，$q$ 以概率 $1/2-\tau$ 选择第二列，其余选择第一列。取}
+\[
+ A=\begin{pmatrix}1/2&0&1\\1&0&0\end{pmatrix},\qquad
+ y=\tfrac34\,\mathrm{Unif}\{0,1,2\}+\tfrac14 z,\qquad
+ z=\begin{cases}(1,0,0)&\dual{\text{reset}}{\text{复位}},\\
+ (0,1-\theta,\theta)&\dual{\text{active}}{\text{活跃}}.\end{cases}
+\]
+\dual{At reset $g=\tau$. On active probes $g=\tau+(\theta-1/2)/4$. The exact global distance from reset to active is $1/4$, witnessed by row one, independently of $\theta$. Even the absolute change $|g_{h+1}-g_h|=a_j/4$ at a reset boundary in stage $j$ below can be revealed alongside this distance. Every coordinate of $y$ lies in $[1/4,1/2]$, so $y'\ge y/2$ coordinatewise. Every transition admits the promised private half-retention mixture. Even revealing the column action on probes against the incumbent column gives at most one categorical sample. Other seats carry no sign information.}
+{复位时 $g=\tau$，活跃局的 $g=\tau+(\theta-1/2)/4$。从复位到活跃的全局距离恰为 $1/4$，由第一行达到，与 $\theta$ 无关。还可同步公布下文第 $j$ 段与复位相邻时的绝对跳幅 $|g_{h+1}-g_h|=a_j/4$。$y$ 的每个坐标均在 $[1/4,1/2]$ 内，故逐坐标有 $y'\ge y/2$，每次转移都能实现私下保留一半旧策略的承诺。即使在对阵部署列的局中披露其完整列动作，至多也只给出一次类别抽样。另一席不含符号信息。}
+
+\paragraph{\dual{Calendar.}{日程。}}
+\dual{For $K\ge2$, put $d=\lceil\log K\rceil$, $r=1+d$ and}
+{对 $K\ge2$，令 $d=\lceil\log K\rceil$，$r=1+d$，并取}
+\[
+ m_j=d r^{K-j},\qquad a_j=\tfrac1{64}\sqrt{\log K/m_j},\qquad
+ \theta_j^\pm=1/2\pm a_j,\quad 1\le j\le K.
+\]
+\dual{Precede each active stage of $m_j$ probes by one reset probe. Pad with resets at the front since $r^K+K-1\le K^K+K-1\le e^{K^2}\le N$. At the end of a stage the server can freeze its current policy through time $N+1$, canceling later stages. The last stage always persists. The log records exactly the reset transitions and has at most $K$ forms. On freezing at $j$, $V_{m_j}=0$, even after counting the final update.}
+{每段 $m_j$ 局之前加一局复位。因 $r^K+K-1\le K^K+K-1\le e^{K^2}\le N$，剩余局数在开头用复位补齐。服务方可在段末将当前策略冻结至 $N+1$，取消后续各段。最后一段总是延续。日志准确记录复位切换，至多有 $K$ 种形式。在 $j$ 段冻结时，即使计入最后一次更新，仍有 $V_{m_j}=0$。}
+
+\paragraph{\dual{Two ways to stop.}{两种停止方式。}}
+\dual{Let $P_j$ use minus stages before $j$, then plus at $j$ and freeze there by prior arrangement. The responsive law $Q$ always uses minus. Upon completing stage $j$ it freezes with probability $\min(1,R_j/K)$, where $R_j$ is the plus-to-minus likelihood ratio for this stage, before the boundary report. Toss the same coin at $K$ for analysis only. Each factor uses the incumbent's realized column action when that seat plays, and one otherwise. The service can compute it. The prefix ends before the boundary report. It includes auditor coins and played column actions, marginalizing retention and stopping coins. Auditor kernels cancel. The decision to jump can itself be informative.}
+{令 $P_j$ 在第 $j$ 段前均取负号，第 $j$ 段改取正号并按预定日程冻结。响应过程 $Q$ 始终取负号。第 $j$ 段结束时，以概率 $\min(1,R_j/K)$ 冻结，$R_j$ 为边界报告发布前本段正号相对负号的似然比。在第 $K$ 段也投币，仅供分析。各因子只用部署列实际出场时的列动作，否则为一。服务方能执行这一规则。前缀止于边界报告之前，包含核验方随机数和实际出场的列动作，对保留与停止的抽签取边缘分布。核验方的动作核相消，是否跳变本身可能传递信息。}
+
+\dual{By data processing through the common mixture, each conditional KL divergence is at most $\operatorname{kl}(1/2+a_j,1/2-a_j)\le16a_j^2$. Hence under $P_j$, $\E\log R_j\le\log K/256$. Since $\E(1/R_j)=1$ and $\log u+1/u-1$ is nonnegative and at least $(\log K)/4$ for $u>K\ge2$,}
+{由共同混合的数据处理不等式，单局条件 KL 散度至多为 $\operatorname{kl}(1/2+a_j,1/2-a_j)\le16a_j^2$。因此在 $P_j$ 下，$\E\log R_j\le\log K/256$。由 $\E(1/R_j)=1$ 和 $\log u+1/u-1$ 非负且在 $u>K\ge2$ 时至少为 $(\log K)/4$，有}
+\[
+ P_j(R_j>K)\le 1/64 .
+\]
+\dual{After the trigger, $r^{K-j}-1+K-j\le 2m_j/d$ probes remain. Conditional on any common prefix, continuing the plus or minus policy gives KL at most $1/128$ and total variation at most $1/16$ by Pinsker. All subsequent reports are zero.}
+{触发后还剩 $r^{K-j}-1+K-j\le 2m_j/d$ 局。给定任意共同前缀，继续正号或负号策略产生的 KL 至多为 $1/128$，由 Pinsker 不等式，总变差至多为 $1/16$。此后所有报告均为零。}
+
+\paragraph{\dual{Accounting for earlier failures to stop.}{计入此前各段未停止的概率。}}
+\dual{On the prescribed prefix let $W_j=\prod_{i<j}(1-\min(1,R_i/K))$. Then $\E_{P_j}W_j\ge(1-1/K)^{j-1}$ by iterating the unit conditional mean of each likelihood ratio under minus. Relative to the $P_j$ prefix through stage $j$, the mass under $Q$ of first triggering there has density $W_j\min(1,R_j/K)/R_j$. On $R_j\le K$ this is $W_j/K$. With $\beta=\max_j P_j(D=0)$, transfer the decision across the remaining probes to obtain}
+{在预排前缀上令 $W_j=\prod_{i<j}(1-\min(1,R_i/K))$。负号下每个似然比的条件均值为一，迭代得 $\E_{P_j}W_j\ge(1-1/K)^{j-1}$。相对于 $P_j$ 到第 $j$ 段末的前缀，$Q$ 在此首次触发的子概率密度为 $W_j\min(1,R_j/K)/R_j$，在 $R_j\le K$ 上等于 $W_j/K$。令 $\beta=\max_j P_j(D=0)$，将决策跨剩余局转移可得}
+\begin{align*}
+ Q(D=1,\ \dual{\text{first trigger at }}{\text{首次触发于 }}j)
+ &\ge K^{-1}\left(\E_{P_j}W_j-\beta-1/64-1/16\right),\\
+ Q(D=1,\ \dual{\text{some trigger}}{\text{发生触发}})
+ &\ge 1-e^{-1}-\beta-1/64-1/16 .
+\end{align*}
+\dual{Every triggered path under $Q$ is below threshold. Honesty forces $\beta>.30$, proving Theorem 2. For an estimate take $D=\mathbf 1\{\widehat g>\tau\}$. On both the triggered paths and the prescribed alternatives the margin is $a_j/4$ and $\risk\le\sqrt{\ell/m_j}$. A factor strictly below $\sqrt{\log K/\ell}/256$ would bound both errors above by $\delta$, which the second inequality precludes. For an honest $L$, take $D=\mathbf1\{L>\tau\}$. On $P_j$ a miss implies $g_*-L\ge a_j/4$.}
+{$Q$ 下每条触发路径的目标均低于阈值。控制误报即要求 $\beta>.30$，定理 2 得证。对点估计取 $D=\mathbf 1\{\widehat g>\tau\}$。在触发路径和预排备择上，裕量均为 $a_j/4$ 且 $\risk\le\sqrt{\ell/m_j}$。若竞争因子严格小于 $\sqrt{\log K/\ell}/256$，则两种错误均至多为 $\delta$，与第二式矛盾。对控制误报的 $L$，令 $D=\mathbf1\{L>\tau\}$。在 $P_j$ 下，漏报意味着 $g_*-L\ge a_j/4$。}
+
+\dual{Finally, static alternatives in the same game with $\theta=1/2\pm\min\{1,\sqrt{\ell/N}\}/32$ have total KL at most $\ell/64$. A test with both errors at most $\delta$ requires at least $\operatorname{kl}(1-\delta,\delta)\ge\ell/4$. This gives the constant lower bound. If $K<2$ then $\log M=O(1)$, and otherwise $M\le4K^2$. This proves Theorem 1.\finish}
+{最后在同一博弈中取静态备择 $\theta=1/2\pm\min\{1,\sqrt{\ell/N}\}/32$，总 KL 至多为 $\ell/64$。两类错误均至多为 $\delta$ 的检验至少需要 $\operatorname{kl}(1-\delta,\delta)\ge\ell/4$，给出常数下界。$K<2$ 时 $\log M=O(1)$，其余情形 $M\le4K^2$。定理 1 得证。\finish}

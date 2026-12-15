@@ -1,0 +1,70 @@
+\section{\dual{Hidden simultaneous bids in Goofspiel}{Goofspiel 的隐蔽同步出价}}\label{sec:bids}
+
+\paragraph{\dual{A different observation tree.}{不同的观测树。}}
+\dual{Our Python implementation follows the two-player imperfect-information rules of OpenSpiel Goofspiel~\cite{spiel}. Public prizes descend from 6 to 1. Each player bids simultaneously from a private hand initially containing one of each card 1 through 6, without replacement. The higher bid takes the prize and ties discard it. Each player remembers its bids and observes only the winner or tie each round. The final bid is forced. Let $V\in\{-1,0,1\}$ be the sign of the final score difference for the probing player. The normalized payoff is $(1+V)/2$, so a fair random probe seat gives mean signed outcome equal to gain.}
+{我们独立实现了 OpenSpiel 中的双人不完全信息 Goofspiel 规则~\cite{spiel}。公开奖分从 6 递减到 1。双方各持 1 到 6 共六张牌，每轮同步秘密出一张，不可复用。高牌得分，平局弃分。每人记得己方出牌，每轮只观察胜平负。最后一张牌被迫打出。以试探方终局分差的符号 $V\in\{-1,0,1\}$ 为观测，归一化收益为 $(1+V)/2$。公平随机选择试探席位，带符号观测的期望恰为增益。}
+
+\dual{There are $(6!)^2=518{,}400$ terminal bid histories. Each seat has $1,16,208,2{,}088,14{,}928$ nonforced information sets by depth and $29{,}856$ last-decision sequences. We enumerate both permutations. For local sequences $j,k$, write $K^v_{jk}$ for the number of compatible histories giving the first player $V=v$, and $M=(K^{+1}-K^{-1})/2$. Plans $x,y$ give each compatible history probability $x_j y_k$. The simulator draws independent root games from this distribution. Best responses maximize action scores at each information set and sum child values back to their parent action. We use this full tree for $H$, $g_*$ and endpoint gaps, even when deployed networks compress their observations.}
+{终局出牌历史有 $(6!)^2=518{,}400$ 条。每席各层非强制信息集数为 $1,16,208,2{,}088,14{,}928$，末决策序列有 $29{,}856$ 条。枚举双方排列，记 $K^v_{jk}$ 为与双方局部序列 $j,k$ 相容且首方 $V=v$ 的历史数，令 $M=(K^{+1}-K^{-1})/2$。给定实现计划 $x,y$，每条相容历史概率为 $x_j y_k$。模拟器按此分布从根独立采样。最优响应在每个信息集对行动取最大值，再把后继值加回父行动。即使网络使用压缩观测，$H$、$g_*$ 和终点间隙也均在完整树上计算。}
+
+\paragraph{\dual{Training and discovery.}{训练与探索。}}
+\dual{A separate policy per seat takes six availability bits, score difference divided by 21, last outcome and depth divided by six. Three 64-unit tanh layers feed six masked logits (9,350 parameters, 1,559 distinct inputs). In each of 96 self-play and 12 uniform-probe batches of 8,192 games, each network takes one Adam step at .0015. Its objective averages, over its own logged hands, the sum over decisions of signed terminal return times log action probability plus .008 times entropy. Training uses trajectories of the actual deployment before replacement. With mixtures this is a replay objective and need not give an on-policy gradient.}
+{每席独立网络输入六个可用牌标志、分差除以 21、上轮结果及深度除以六。三层宽 64 的双曲正切网络输出六个掩码分数，共 9,350 个参数、1,559 种输入。先自博弈 96 批，再均匀试探 12 批，每批 8,192 局。每批每网以 .0015 的学习率做一步 Adam。对实际参与的对局取平均，每局累加各步终局带符号回报乘行动对数概率，另加 .008 倍熵。训练只用替换前实际部署产生的己方轨迹。混合部署下这是回放目标，梯度未必等于当前网络的在策略梯度。}
+
+\dual{The proposer sees only its own $j$ and $V$. Uniform bids have $x_j=1/720$. Five locked proposals use a public best response to uniform play, a best response to $360(n_{j,+}-n_{j,-})/N$ over $N$ probes in that seat, responses to fits from the last three or all twelve batches, and a robust proposal. Each fit runs 32 EM steps from uniform. Allocate each observation over hidden $k$ proportionally to $K^v_{jk}y_k$, propagate expected counts to parent actions, normalize locally (uniform if empty), and recompute reach. The fitted score is $M\hat y$. For the robust proposal, each seat runs 160 simultaneous CFR+ iterations with linear averaging on}
+{提议方仅见己方 $j$ 和 $V$。均匀出牌时 $x_j=1/720$。锁定五种提议，分别对公开均匀策略、该席 $N$ 局试探得到的 $360(n_{j,+}-n_{j,-})/N$、最近三批拟合和全部十二批拟合求最优响应，另加稳健提议。每次拟合从均匀策略做 32 步 EM，按 $K^v_{jk}y_k$ 比例把观测分配至隐藏序列 $k$，向父行动回传期望计数，局部归一化并重算到达率，空计数用均匀策略。拟合得分为 $M\hat y$。稳健提议在每席对下式做 160 次同步 CFR+ 迭代并线性平均}
+\[
+  \max_x\min_z\ x^\top M(.82\hat y+.18z),
+\]
+\dual{using the full fit. Coverage does not require solver convergence.}{其中使用全窗口拟合。核验保证无需假设求解器收敛。}
+
+\paragraph{\dual{Responsive branches.}{主动响应分支。}}
+\dual{We clone networks and optimizer state after discovery. For each $a_h=a\in\{.005,.25\}$, run each proposal and a uniform control on separate clones with paired random streams. Each of eight blocks uses $m=8{,}192$ fresh fair-seat games. After each block, including the eighth, train on the incumbent's own hands and replace fraction $a$ in realization space. Thus $\rho_h=(1-a)^{9-h}$. Freeze each noncontrol endpoint for 32,768 additional independent probes. One method costs 98,304 discovery and 65,536 live probes before freezing. Including warmup, shared pilot, controls and frozen tests costs 1,998,848 games per seed.}
+{探索后复制网络和优化器状态。每个 $a_h=a\in\{.005,.25\}$ 下，为每种提议及均匀对照分别开设分支，同速分支共用配对随机流。每个分支含八块，每块 $m=8{,}192$ 局全新随机席位对局。每块后，包括第八块后，部署方用己方真实轨迹训练并在实现计划空间替换比例 $a$，故 $\rho_h=(1-a)^{9-h}$。冻结每个非对照终点，再独立试探 32,768 局。单方法冻结前计 98,304 局探索和 65,536 局在线核验。计入预热、共享探索、对照与冻结测试，每种子共 1,998,848 局。}
+
+\dual{The first ten pairs (seeds 22400--22409) nearly saturated the gap after exploration (mean .9997). We kept all runs and fixed a follow-up before training ten fresh pairs (22500--22509). In this cohort every initial deployment and every replacement uses $.8R+.2\,\mathrm{network}$, including warmup. The public symmetric reference $R$ is the linear average of 2,000 simultaneous CFR+ iterations from zero regrets. Its measured gap is .00860, with no accuracy assumption. The mean post-pilot gap fell to .1837. The extra contract allows $b=.8(pAR-RAq)-.2H$ in the transport bound, since gain is affine in the deployed pair. Ordinary retention uses $b=-H$.}
+{首批十对网络（种子 22400--22409）探索后间隙近乎饱和，均值 .9997。保留所有结果，并在训练十对新网络（22500--22509）前固定补充设计。新组从预热开始，初始部署和每次替换均使用 $.8R+.2\,\mathrm{network}$。公开对称参考 $R$ 由零遗憾起步做 2,000 次同步 CFR+ 并线性平均，实测间隙 .00860，无需假定求解精度。探索后平均间隙降至 .1837。由于增益对部署策略对为仿射函数，额外承诺允许在传递界中取 $b=.8(pAR-RAq)-.2H$。普通保留界取 $b=-H$。}
+
+\paragraph{\dual{Threshold crossings.}{过阈值计数。}}
+\dual{Each row covers 50 branches from ten independent seeds. Truth counts $g_*>\tau=.03$. Flat and Opt use equal and optimized weights for drift $2(1-\rho_h)$. Last and Ret apply ordinary retention to the last block and threshold-optimized history. Ref uses the reference floor with optimized weights. Test uses the extra frozen samples. Allocate $.05/500$ per limit in the neural cohort and $.05/600$ in the mixed cohort, separately across both rates and all proposals, seeds and valid bounds.}
+{每行含十个独立种子的 50 个分支，真值列计 $g_*>\tau=.03$。通用界用漂移 $2(1-\rho_h)$，比较等权与最优权。普通保留界比较末块与针对阈值优化的历史加权。参考界使用额外参考下界和最优权。冻结列另用冻结样本。纯网络组和混合组分别按每界 $.05/500$ 和 $.05/600$ 分配风险，各自同时覆盖两种速率、所有提议、种子及有效界。}
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\dual{Cohort}{组别} & $a$ & \dual{Truth}{真值} & \dual{Flat}{等权} & \dual{Opt}{最优} & \dual{Last}{末块} & \dual{Ret}{保留} & \dual{Ref}{参考} & \dual{Test}{冻结}\\
+\midrule
+\dual{Neural}{纯网络} & .005 & 50 & 40 & 43 & 40 & 45 & -- & 50\\
+\dual{Neural}{纯网络} & .25 & 50 & 0 & 40 & 40 & 40 & -- & 50\\
+\dual{Mixed}{混合} & .005 & 43 & 31 & 38 & 34 & 40 & 41 & 41\\
+\dual{Mixed}{混合} & .25 & 37 & 0 & 0 & 0 & 0 & 11 & 36\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\dual{No valid lower limit exceeded its exact target in these runs. In fast mixed play, pooling the $B_h$ without drift correction exceeded truth 23 times and produced three false threshold crossings. The following means are for fast mixed play. $D_{\rm ctrl}$ subtracts the same proposal's exact gain against the endpoint induced by uniform probing. SD is the sample standard deviation of the ten paired differences. Counts are out of ten.}
+{这些运行中有效下界均未超过计算真值。在快速混合组中，忽略漂移直接合并 $B_h$ 有 23 次下界超过真值，三次错误报出过阈值。下表给出快速混合组均值。$D_{\rm ctrl}$ 为本分支增益减去同一提议在均匀试探诱导终点的精确增益。标准差按十个种子的配对差计算，计数分母为十。}
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\dual{Proposal}{提议} & $H$ & $g_*$ & $D_{\rm ctrl}$ & \dual{SD}{标准差} & \dual{Truth}{真值} & \dual{Ref}{参考} & \dual{Test}{冻结}\\
+\midrule
+\dual{Public}{公开} & 1 & .0999 & .0217 & .0376 & 9 & 0 & 9\\
+\dual{Counts}{计数} & 1 & $-.0810$ & $-.0568$ & .0322 & 0 & 0 & 0\\
+\dual{EM, three}{三批 EM} & 1 & .0787 & $-.0147$ & .0341 & 10 & 0 & 9\\
+\dual{EM, all}{全量 EM} & 1 & .0743 & $-.0161$ & .0289 & 8 & 2 & 8\\
+\dual{Robust}{稳健} & .1759 & .1003 & .0047 & .0041 & 10 & 9 & 10\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\dual{Across seeds, the mean paired increase in fast mixed detections from Ret to Ref was $1.10$ of five (SD $.57$). The control comparison had mean absolute change .0322, with decreases in 26 of 50 branches. Responses can help the challenger. Small networks, one public prize order and a trusted reference share restrict extrapolation.}
+{快速混合组由普通保留改为参考界后，每种子五个提议平均多检出 $1.10$ 个，配对标准差 $.57$。与对照相比，增益绝对变化均值为 .0322，50 个分支中 26 个下降。响应也可能有利于挑战者。网络较小、固定单一奖序且参考占比需可信，限制了外推。}
+
+\paragraph{\dual{Sensitivity and checks.}{敏感性与核查。}}
+\dual{A post hoc comparison recomputed all six mixed bounds and three additional ones at $.05/900$ each. With the same reference information, optimized generic drift can use $.4(1-\rho_h)$ or $.2(J+H)(1-\rho_h)$, where $J$ is the maximum possible gain of the challenge against any deployment. The latter uses the exact width of possible residual gains. Both detected 41 slow and zero fast cases. Last-block Ref detected 34 and 11, weighted Ref 41 and 11. Fast improvements therefore came from the residual floor. They do not establish a benefit from longer history at that rate.}
+{事后比较按每界 $.05/900$ 重算混合组六界与三项附加对照。在相同参考信息下，最优通用漂移可取 $.4(1-\rho_h)$ 或 $.2(J+H)(1-\rho_h)$，其中 $J$ 是该挑战面对任意部署时的最大增益。后者使用残余增益的精确范围宽度。两者均在慢速检出 41 个、快速零个。末块参考界分别检出 34 和 11 个，加权参考界为 41 和 11 个。快速改善来自残余下界，这一速率未见延长历史的检出收益。}
+
+\dual{All 20 pairs used 39,976,960 games in one pass. Each cohort took roughly one minute on one CPU thread (Intel i7-13650HX). Full retraining reproduced the logs byte for byte. A separate enumeration checked all terminal histories, endpoint scores and cross-evaluations in floating point. A three-card check exhausted 384 pure rules. Scripts and paired records are in \texttt{bids/}.}
+{两组合计 20 对网络，单遍运行 39,976,960 局。Intel i7-13650HX 单线程每组约一分钟。完整重训的记录逐字节一致。独立枚举以浮点运算复核全部终局历史、终点得分和交叉评估，并在三牌版本穷举 384 个纯规则。脚本与配对记录见 \texttt{bids/}。}

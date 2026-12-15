@@ -1,0 +1,60 @@
+\ifcn
+  \usepackage[a4paper,left=25mm,right=25mm,top=25mm,bottom=26mm]{geometry}
+  \usepackage[UTF8,scheme=plain,fontset=fandol]{ctex}
+  \IfFontExistsTF{SimSun}{\setCJKmainfont{SimSun}[BoldFont=SimHei,ItalicFont=KaiTi]}{}
+  \usepackage{newtxtext}
+  \usepackage[numbers,sort&compress]{natbib}
+  \usepackage{fancyhdr}
+  \setlength{\headheight}{15pt}
+  \pagestyle{fancy}\fancyhf{}
+  \fancyhead[L]{\small\bfseries 学习型对手的末轮核验}
+  \fancyhead[R]{\small 预印本\quad v1.0}
+  \fancyfoot[C]{\thepage}
+  \linespread{1.305}\setlength{\parindent}{0pt}\setlength{\parskip}{4pt plus 1pt minus 1pt}
+  \renewcommand\figurename{图}\renewcommand\tablename{表}
+  \renewcommand\abstractname{摘要}\renewcommand\refname{参考文献}
+\else
+  \PassOptionsToPackage{numbers,sort&compress}{natbib}
+  \usepackage[preprint]{neurips_2026}
+  \usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}
+\fi
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor,microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\newcommand{\dual}[2]{\ifcn#2\else#1\fi}
+\ifcn
+  \newcommand\answerYes{\textbf{是}}\newcommand\answerNo{\textbf{否}}\newcommand\answerNA{\textbf{不适用}}
+\fi
+\newcommand{\E}{\mathbb E}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\finish}{\unskip\nobreak\hfill$\square$}
+\newcommand{\risk}{\mathcal B}
+\newcommand{\headline}{\dual{Auditing a Learning Opponent After the Last Probe}{对手用试探对局训练后，怎样核验最终策略？}}
+\ifcn\title{\bfseries\headline}\else\title{\headline}\fi
+\author{\dual{Preprint \quad v1.0}{预印本\quad v1.0}}
+\date{}
+\hypersetup{pdftitle={\headline},pdfauthor={Anonymous},bookmarksnumbered}
+\setlength{\emergencystretch}{1.8em}
+\begin{document}
+\maketitle
+\input{opening}
+\input{rate}
+\input{retention}
+\input{identifiable}
+\input{experiments}
+\clearpage
+\begingroup\ifcn\linespread{1.13}\selectfont\fi
+\input{refs}
+\endgroup
+\clearpage
+\appendix
+\input{dice}
+\input{bids}
+\input{extra}
+\clearpage
+\input{strategic}
+\par\bigskip
+\input{disclosure}
+\end{document}

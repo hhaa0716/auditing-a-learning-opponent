@@ -1,0 +1,132 @@
+\section{\dual{When selection alone breaks a test}{仅凭选择就能使检验失效}}\label{sec:toy}
+
+\dual{We first isolate the mechanism in Theorem~2 without fitting a network. Use its game with $\theta=1/2$ and realize the payoff $1/2$ by a public fair coin. For this illustration the auditor always probes row zero, with the offset $xAq$ known. Each active outcome is a fair bit and the null $g_*=\tau$ holds exactly. Give the server $k$ stages of length $n_j=32\cdot4^{k-j}$, each preceded by one reset. At the deadline the auditor uses \emph{all} observations since the last reset and the usual one-sided exact binomial test at level $.05$. The log reveals when the last active stretch began.}
+{先用定理 2 的博弈隔离选择机制，不训练网络。取 $\theta=1/2$，用公开公平硬币实现收益 $1/2$。固定试探第零行，已知偏移 $xAq$。每个活跃结果都是公平比特，原假设 $g_*=\tau$ 严格成立。服务方有 $k$ 段机会，段长 $n_j=32\cdot4^{k-j}$，每段前一局复位。截止时，核验方使用最后一次复位以来的\emph{全部}观测，执行显著性水平为 $.05$ 的单侧精确二项检验。最后一段活跃期的起点可从日志读出。}
+
+\dual{Compare choosing the freeze stage in advance to freezing at the first stage whose \emph{own} outcomes would reject at $.05$, defaulting to the last. The server uses the same rule even when the auditor corrects the final test to $.05/k$. For a stage with $n$ games and $f$ slots left, let $c(n,\alpha)$ be the smallest integer with binomial upper tail at most $\alpha$. With independent fair binomials $X_n,X_f$, the stage contributes its reach probability times}
+{比较两种日程。一种预先选定冻结段，另一种在首个仅凭\emph{本段}结果就能以 $.05$ 拒绝的段末冻结，若未触发则在最后一段冻结。即使核验方把最终水平校正到 $.05/k$，服务方规则仍保持不变。对长度 $n$、之后剩余 $f$ 局的段，记 $c(n,\alpha)$ 为二项上尾至多为 $\alpha$ 的最小整数。对独立公平二项变量 $X_n,X_f$，该段对误报概率的贡献等于到达概率乘以}
+\[
+ \Pr\{X_n\ge c(n,.05),\ X_n+X_f\ge c(n+f,\alpha)\},
+\]
+\dual{dropping the first condition at the last stage. Direct finite sums give Table~\ref{tab:selection}. The correction is a union bound over $k$ fixed candidate suffixes. This example measures one test, whereas Theorem~2 quantifies over all tests.}
+{最后一段去掉第一个条件。直接有限求和得到表~\ref{tab:selection}。校正对 $k$ 个固定候选后缀取并合界。这里计算的是一个具体检验，定理 2 则适用于所有检验。}
+
+\begin{table}[ht]
+\centering
+\caption{\dual{False-alarm probability at a known deadline. Pre is the worst prescheduled stage. Both responsive columns use the same stopping behavior and every remaining game.}{已知截止时刻的误报概率。预排取最坏预定阶段。两列响应结果共用停止规则且均使用停止后全部对局。}}\label{tab:selection}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+$k$ & $N$ & \dual{Pre, $.05$}{预排 $.05$} & \dual{Responsive, $.05$}{响应 $.05$} & \dual{Responsive, $.05/k$}{响应 $.05/k$}\\
+\midrule
+2 & 162 & .0413 & .0508 & .0260\\
+4 & 2,724 & .0497 & .1001 & .0356\\
+6 & 43,686 & .0499 & .1466 & .0339\\
+8 & 699,048 & .0499 & .1889 & .0365\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{\dual{Audits in two imperfect-information games}{两种不完全信息博弈中的核验}}\label{sec:experiments}
+\dual{We test whether probes change the endpoint, which commitments improve detection and what prevents further gains. We transfer the \emph{protocol}, training separate agents and building game-specific proposals. The two rulesets follow OpenSpiel conventions \cite{spiel}, implemented independently. Table~\ref{tab:games} summarizes the structural differences.}
+{我们考察试探是否改变对手、哪些承诺有助检出，以及哪些限制导致漏检。跨游戏迁移的是\emph{协议}，每种游戏重新训练网络并单独构造挑战。两套规则参照 OpenSpiel \cite{spiel} 独立实现。表~\ref{tab:games} 列出结构差异。}
+\begin{table}[ht]
+\centering
+\caption{\dual{Full game size versus the policies used for learning. Dice histories use sorted private hands. Information sets exclude forced moves.}{完整博弈与学习策略的规模。骰子按排序后的私有手牌计数，信息集数排除强制行动。}}\label{tab:games}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+& \dual{Liar's Dice}{吹牛骰子} & \dual{Goofspiel}{暗投竞价}\\
+\midrule
+\dual{Decisions}{决策} & \dual{Alternating raises or call}{交替加注或质疑} & \dual{Simultaneous bids}{同时暗投}\\
+\dual{Hidden information}{隐藏信息} & \dual{Two dice versus one}{双方分别持两枚和一枚骰子} & \dual{Opponent's past bids}{对手历次出牌}\\
+\dual{Terminal histories}{终局历史} & 33,030,018 & 518,400\\
+\dual{Information sets, both seats}{两席信息集} & 1,769,472 & 34,482\\
+\dual{Network inputs, per seat}{每席网络输入种类} & \dual{1,722 / 540 incl.\ forced}{1,722 / 540（含强制）} & 1,559\\
+\dual{Hidden layers}{隐藏层} & $64,64$ & $64,64,64$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{\dual{Matched audit.}{配对核验。}}
+\dual{After a pilot, lock proposals and clone the server for each proposal and a uniform intervention. In each branch the incumbent networks train from their own trajectories after each of eight blocks of 8,192 games, including the last. All online bounds for that proposal use the same stream. We separately spend 32,768 games on its frozen endpoint. The latter is an extra-budget comparator. The auditor knows the game, its own challenges, observations, payoffs and the declared update contract. Only the offline referee accesses deployments to compute $g_*$, full best responses and counterfactual scores on other branches. Best responses for $H$ only need our own challengers.}
+{探索后锁定提议，为每个提议和均匀试探对照各复制一份服务方。每个分支运行八块，每块 8,192 局。每块结束后，部署网络均用己方轨迹训练，包括最后一块。同一提议的所有在线下界共用同一条流。另付 32,768 局对其冻结终点复测，作为额外预算对照。核验方知道规则、自己的挑战、观测和收益，以及已声明的更新承诺。只有离线裁判读取部署，计算 $g_*$、完整最佳响应及在其他分支的反事实分数。计算 $H$ 所需的最佳响应只针对自己的挑战。}
+
+\dual{We flag $L>.03$. Family error is $.05$ separately per cohort, with simultaneous protection across its seeds, proposals, schedules and declared tests. No independence across these comparisons is assumed. We count genuine opportunities by $g_*>.03$, including abstentions in the denominator. A lower bound above truth is a coverage failure, even if the threshold decision is correct.}
+{当 $L>.03$ 时报警。各组分别控制族错误概率 $.05$，同时保护该组的种子、提议、日程和声明的检验，不假设这些比较独立。真实机会按 $g_*>.03$ 计算，弃权也计入分母。即使阈值判断正确，下界超出真值仍属覆盖失败。}
+
+\paragraph{\dual{Liar's Dice.}{吹牛骰子。}}
+\dual{The incumbent replaces $.20$ after a block whose mean signed challenger score exceeds $.15$, and $.005$ otherwise. It publishes the rate only after play. A first 24-seed cohort gave just two true opportunities in 48 branches and never triggered the higher rate. We kept this result and used 32 fresh seeds for a follow-up. Alongside a pilot-tuned neural challenger, we solved for best responses against two models fitted to the same public plays. Counts ignores private rolls. EM averages over hidden rolls consistent with the observed bids, own dice and terminal result. Both are approximations because the pilot opponent learns.}
+{若某块挑战方带符号平均分超过 $.15$，部署方替换 $.20$，否则替换 $.005$，比例只在对局结束后公开。首组 24 个种子的 48 个分支仅有两次真实机会，均未触发高速更新。保留此结果后，追加 32 个新种子。除探索阶段微调的神经挑战者外，我们还用同一批公开对局拟合两种模型并求最佳响应。计数法忽略私有骰面，EM 对符合公开叫点、己方骰面和终局结果的隐藏骰面加权。由于探索期对手也在学习，两者均是近似模型。}
+
+\dual{Use four fixed suffixes of one, two, four and eight blocks. Drift subtracts the sum of reported $2a_h$ on each suffix as in \eqref{eq:basic}. Avg subtracts mean $2(1-\rho_h)$. Ret uses \eqref{eq:L} with $b=-H$. Last uses the same Ret information on the last block. We take maxima over suffixes with shared simultaneous radii. A two-sided radius also protects the extra frozen test.}
+{预设长度为一、二、四及八块的四个后缀。漂移界按式 \eqref{eq:basic} 扣除后缀内报告的 $2a_h$ 之和。平均界扣除 $2(1-\rho_h)$ 的均值。保留界按式 \eqref{eq:L} 取 $b=-H$。末块界用同样的保留信息，但只看最后一块。在共用同时置信半径下取各后缀最大值。额外冻结检验也用双侧半径。}
+\begin{table}[ht]
+\centering
+\caption{\dual{Liar's Dice follow-up. Each row represents 32 independent training seeds shared between methods. Entries after mean terminal gain are counts. Frozen uses new games.}{吹牛骰子追加组。每行共用相同的 32 个独立训练种子。末次增益均值之后各列均为次数，冻结另用新对局。}}\label{tab:dice}
+\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\dual{Proposal}{提议} & $\bar g_*$ & \dual{True}{真值} & \dual{Drift}{漂移} & \dual{Avg}{平均} & $b=-1$ & \dual{Last}{末块} & \dual{Ret}{保留} & \dual{Frozen}{冻结}\\
+\midrule
+\dual{Neural}{网络} & .0075 & 5 & 1 & 2 & 3 & 1 & 3 & 4\\
+\dual{Counts}{计数} & .1293 & 25 & 4 & 4 & 5 & 7 & 7 & 25\\
+EM & .1555 & 28 & 10 & 11 & 12 & 11 & 12 & 27\\
+\midrule
+\dual{Total}{合计} & .0975 & 58 & 15 & 17 & 20 & 19 & 22 & 56\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\dual{The 22 detections versus 15 for Drift correspond to a paired rate difference of 7.3 percentage points (descriptive 95\% seed bootstrap interval $[3.1,12.5]$). Against Last the gain is only 3.1 points $[0,7.3]$. Of 35 branches with a fast last update, all had positive opportunities but Ret detected just four, all recoverable from the last block. Only ten branches used both rates. Five uncorrected pooled lower bounds exceeded truth with no threshold errors. No protected bound exceeded truth.}
+{保留界检出 22 次，漂移界检出 15 次。配对检出率相差 7.3 个百分点，按种子自助法得到的描述性 95\% 区间为 $[3.1,12.5]$。与末块保留相比只增加 3.1 个百分点，区间为 $[0,7.3]$。末次高速更新的 35 个分支全部真实过线，保留界只检出 4 个，末块也能检出这 4 个。仅 10 个分支用过两档速率。未校正的池化下界有 5 次高于真值，但无阈值误报。受保护的下界均未超出真值。}
+
+
+
+\paragraph{\dual{Did probing change the target?}{试探改变了对手吗？}}
+\dual{On the common endpoint induced by uniform play, EM gained $.149$ over the neural proposal $[.110,.187]$ but only $.034$ over Counts $[-.028,.095]$. For the same EM challenge, switching from the uniform endpoint to its own changed gain by $.029$ in mean absolute value $[.016,.047]$. The signed change was $-.001$ $[-.018,.019]$. The paired contrasts include changes in sampled trajectories and update rates. They do not establish intent recognition, uniform hardening or superiority of EM over Counts.}
+{在均匀试探诱导的共同终点上，EM 比神经提议高 $.149$，区间 $[.110,.187]$，比计数法高 $.034$，区间 $[-.028,.095]$。同一 EM 挑战从均匀终点改到自身诱导终点时，增益变化的绝对值均值为 $.029$，区间 $[.016,.047]$。有符号变化为 $-.001$，区间 $[-.018,.019]$。配对差异包含采样轨迹和更新率的改变，不能表明对手识别了试探意图、对手一致变强或 EM 优于计数法。}
+
+\paragraph{\dual{Goofspiel.}{暗投竞价。}}
+\dual{Here opponents never observe each other's bid cards. We use prespecified rates $.005$ and $.25$, five proposals per rate and ten paired seeds per cohort. Pure neural self-play produced nearly saturated endpoint gaps (mean $.9997$). Under fast updates, optimized absolute drift, last-block Ret and weighted Ret each detected 40 of 50. To test a less exploitable deployment, ten fresh seeds used a mixture with 80\% of a public strategy from 2,000 iterations of counterfactual regret minimization (CFR+ \cite{cfr}) in every new pair. This extra commitment enables the reference floor (Ref).}
+{这里双方始终看不到对手的出牌。预定速率为 $.005$ 与 $.25$，每个速率有五个提议，每组十个配对种子。纯神经自博弈的终点间隙接近饱和，均值 $.9997$。快速更新时，最优绝对漂移、末块保留及加权保留均检出 40/50。为测试较难利用的部署，我们用十个新种子，在每个新策略对中混入 80\% 的公开策略，该策略由 2,000 轮反事实遗憾最小化算法 CFR+ \cite{cfr} 产生。这项额外承诺允许使用参考下界。}
+
+\dual{In the fast mixed cohort the mean gap was $.1735$. Of 50 challenges, 37 exceeded the gain threshold. Optimized drift and ordinary retention detected none, Ref detected 11 and extra frozen games detected 36. Even granting drift the same reference share and range information gave zero in a sensitivity analysis. Last-block Ref matched all 11 detections in count. The useful information here is a floor on replacement quality. At the slow rate Ref detected 41 of 43 opportunities and ordinary retention detected 40. Full results and the three false alarms from naive pooling appear in Appendix~\ref{sec:bids}. Table~\ref{tab:matched} isolates the effect of using the public reference.}
+{快速混合组的平均间隙为 $.1735$。50 个挑战中有 37 个真实过线。最优漂移和普通保留均未检出，参考界检出 11 个，追加冻结检出 36 个。敏感性分析中，即使将同样的参考占比和范围信息交给漂移界，仍为零检出。只用末块的参考界也检出 11 个。有效信息来自替代策略质量的下界。慢速时，43 个真实机会中参考界检出 41 个，普通保留检出 40 个。完整结果与直接池化造成的三次误报见附录~\ref{sec:bids}。表~\ref{tab:matched} 单独比较了使用公开参考信息的方式。}
+
+\begin{table}[ht]
+\centering
+\caption{\dual{Mixed Goofspiel, 50 challenges per rate. Sensitivity analysis with one common multiplicity correction and the same 80\% reference information. Width uses the exact range of possible residual gains for an absolute drift correction. Ref uses the one-sided floor in \eqref{eq:floor}.}{混合部署竞价，每种速率 50 个挑战。敏感性分析使用统一多重校正，并赋予各方法相同的 80\% 参考信息。范围法按残余增益的精确取值范围校正绝对漂移，参考法使用式 \eqref{eq:floor} 的单侧下界。}}\label{tab:matched}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\dual{Replacement}{替换率}&\dual{True}{真值}&\dual{Width}{范围}&\dual{Last Ref}{末块参考}&\dual{Weighted Ref}{加权参考}&\dual{Frozen}{冻结}\\
+\midrule
+$0.5\%$ & 43 & 41 & 34 & 41 & 41\\
+$25\%$ & 37 & 0 & 11 & 11 & 36\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\dual{The challenge mattered. Nine of the eleven fast detections came from a proposal mixing an opponent fit with a worst-case objective, related to restricted responses \cite{joh,safe}. Its own gap was $.176$, versus one for the pure proposals. Two more came from a best response to a fit using all pilot blocks. A smaller gap tightens the residual floor, even at the same terminal gain. The probe also changes the deployment being measured. The mean absolute gain difference between the actual and uniform-induced endpoints was $.0322$ across the 50 fast mixed branches.}
+{挑战者本身也影响核验。快速组检出的 11 例中有 9 例来自将拟合对手与最坏情形目标结合的稳健提议，相关方法见受限响应研究 \cite{joh,safe}。它的自身间隙为 $.176$，纯策略提议则为一。另外两例来自对全部探索块拟合结果的最佳响应。即便终点增益相同，较小的自身间隙也能抬高残余下界。试探还会改变被核验的部署。在 50 个快速混合分支上，实际终点相对均匀试探诱导终点的增益绝对变化均值为 $.0322$。}
+
+\subsection{\dual{Which misses could better historical evidence resolve?}{哪些漏检有望通过更精确的历史证据解决？}}\label{sec:miss}
+\dual{On the event $L\le f_-$ from \eqref{eq:collapse}, the shortfall splits as $g_*-L=(g_*-f_-)+(f_--L)$. We compute $f_-$ offline with exact pre-update plans and full-history responses. A miss with $f_-\le .03<g_*$ admits a deployment with the same record on which the locked challenge gains at most $.03$. If $L\le .03<f_-$, the old gain would suffice in principle. The remaining loss includes sampling noise, multiplicity corrections and slack in the bound. More probes could change the training path.}
+{在式 \eqref{eq:collapse} 的事件 $L\le f_-$ 上，$g_*-L=(g_*-f_-)+(f_--L)$。利用精确旧计划和完整历史响应离线计算 $f_-$。若 $f_-\le .03<g_*$，则存在相同记录下该挑战增益不超过 $.03$ 的部署。若 $L\le .03<f_-$，精确旧增益在原理上足以确认。这一部分损失包括抽样噪声、多重校正和下界的松弛。增加试探本身可能改变训练路径。}
+
+\begin{figure}[ht]
+\centering
+\ifcn\includegraphics[width=.96\linewidth]{audit-zh.pdf}\else\includegraphics[width=\linewidth]{audit-en.pdf}\fi
+\caption{\dual{All true violations after fast final updates, sorted by $f_-$. Each column shows one branch using Ret (A) or Ref (B). Shading marks cases still ambiguous with the exact old gain. The horizontal line is the alarm threshold. Scales differ.}{末次快速更新后的全部真实过阈挑战，按 $f_-$ 排序。每列为一条分支，左用保留界，右用参考界。阴影标出精确知道旧增益仍无法确认的情形。横线为报警阈值。两图纵轴尺度不同。}}\label{fig:gains}
+\end{figure}
+
+\dual{In Figure~\ref{fig:gains}, 13 of 31 Dice misses remain ambiguous and 18 clear the threshold with the exact old gain. In fast mixed Goofspiel these counts are 21 and 5 out of 26. In the latter game the whole interval clears the threshold in 16 of 37 cases. Frozen tests detect 36. Under slow updates every true violation in these two cohorts clears the exact-score floor. Appendix~\ref{sec:extra} checks rate uncertainty and tests paid access on new seeds. Targeting the newest residual helps in mixed Goofspiel at 128 games but trails the full residual mixture at 2,048.}
+{图~\ref{fig:gains} 中骰子快组漏检的 31 例中，13 例仍有歧义，18 例可凭精确旧增益确认。混合竞价快组漏检的 26 例中，这两类分别为 21 和 5。后者 37 个真实过阈挑战中，仅 16 个的相容区间整体过阈。冻结新版并追加对局则检出 36 个。两个慢组的所有真实过阈挑战都可凭精确旧分确认。附录~\ref{sec:extra} 核查速率误差。混合竞价新种子补测中，只测最新残余在 128 局时占优，在 2,048 局时落后于测全部残余。}
+
+\section{\dual{Implications and limitations}{启示与局限}}
+\dual{When the contract itself permits both decisions, more precise historical scores cannot settle the question. An operator can strengthen the commitment or reserve games against a frozen release. This diagnostic allows every legal residual policy. Knowing the optimizer, restricting its network class or observing exact movement could shrink the interval. The diagnostic uses hidden plans offline and cannot label a live miss without additional information.}
+{若承诺允许过阈与未过阈两种结果，提高历史得分精度也不能定论。运营方可加强承诺，或为冻结复测预留对局。这项诊断允许任意合法残余策略。若已知优化器、限制网络类别或观测到精确变化，区间可能缩小。诊断在离线阶段使用隐藏计划，线上缺少额外信息时无法为每次漏检归因。}
+
+\dual{We tested small networks on enumerable trees with controlled updates. We did not test zero-shot transfer, large foundation models or unverified providers. Full-tree responses may be expensive. The fallback $b=-1$ remains valid but need not be attainable. A failed test leaves the deployment unresolved. A detection certifies a weakness, with a repair cost bound in Appendix~\ref{sec:strategic}. Safe counterplay \cite{safe} requires a separate decision.}
+{实验采用可枚举博弈树、小型网络和受控更新，未检验零样本迁移、大型基础模型或无法核查的服务方。完整树响应可能代价高昂，保守值 $b=-1$ 仍然有效，但未必可达。未报警时部署仍待核验。报警证明存在弱点，附录~\ref{sec:strategic} 给出修复代价下界。安全部署反制策略 \cite{safe} 还需要单独决策。}
